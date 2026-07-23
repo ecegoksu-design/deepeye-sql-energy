@@ -20,13 +20,13 @@ class SQLRevisionRunner:
     
     _checkers: List[BaseChecker] = None
     _artifact_store: ArtifactStore = None
-    _extractor_max_retry: int = 3
+    _extractor_max_retry: int = 1
     _stage_config = None
     _input_save_path: str = ""
     _dataset_config = None
-    _parallelism: int = 16
-    _progress_log_interval: int = 50
-    _checkpoint_interval: int = 20
+    _parallelism: int = 1
+    _progress_log_interval: int = 1
+    _checkpoint_interval: int = 1
     
     def __init__(
         self,
