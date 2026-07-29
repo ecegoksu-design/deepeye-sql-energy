@@ -17,6 +17,7 @@ import numpy as np
 
 from app.db_utils.defaults import DEFAULT_SQL_EXECUTION_TIMEOUT
 from app.logger import configure_logger, logger
+from app.services.emissions import track_emissions
 
 
 def _resolve_snapshot_path(snapshot_path: Optional[str], default_snapshot_path: Optional[str] = None) -> str:
@@ -331,20 +332,20 @@ def main():
 
     app_config = get_config()
     configure_logger(app_config.logger_config.print_level)
-
-    run_evaluation(
-        snapshot_path=args.snapshot_path,
-        dataset_type=args.dataset_type,
-        dataset_split=args.dataset_split,
-        max_workers=args.max_workers,
-        timeout=args.timeout,
-        sql_output_dir=args.sql_output_dir,
-        skip_conversion=args.skip_conversion,
-        default_snapshot_path=app_config.sql_selection_config.save_path,
-        default_dataset_type=app_config.dataset_config.type,
-        default_dataset_split=app_config.dataset_config.split,
-        default_timeout=app_config.dataset_config.sql_execution_timeout,
-    )
+    with track_emissions("evaluation", app_config.run_config.save_dir):
+        run_evaluation(
+            snapshot_path=args.snapshot_path,
+            dataset_type=args.dataset_type,
+            dataset_split=args.dataset_split,
+            max_workers=args.max_workers,
+            timeout=args.timeout,
+            sql_output_dir=args.sql_output_dir,
+            skip_conversion=args.skip_conversion,
+            default_snapshot_path=app_config.sql_selection_config.save_path,
+            default_dataset_type=app_config.dataset_config.type,
+            default_dataset_split=app_config.dataset_config.split,
+            default_timeout=app_config.dataset_config.sql_execution_timeout,
+        )
 
 
 if __name__ == "__main__":

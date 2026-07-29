@@ -10,6 +10,7 @@ from app.vector_db.vector_db import make_vector_db, get_embedding_function
 from app.dataset import load_dataset
 from app.logger import configure_logger, logger
 from app.progress import log_progress
+from app.services.emissions import track_emissions
 
 _WORKER_STATE = threading.local()
 
@@ -194,12 +195,12 @@ if __name__ == "__main__":
 
     app_config = get_config()
     configure_logger(app_config.logger_config.print_level)
-
-    run_vector_db_creation(
-        dataset_snapshot_path=app_config.dataset_config.save_path,
-        dataset_type=app_config.dataset_config.type,
-        vector_database_config=app_config.vector_database_config,
-        parallelism=app_config.run_config.parallelism,
-        embedding_batch_size=app_config.run_config.embedding_batch_size,
-        progress_log_interval=app_config.run_config.progress_log_interval,
-    )
+    with track_emissions("create_vector_db_parallel", app_config.run_config.save_dir):
+        run_vector_db_creation(
+            dataset_snapshot_path=app_config.dataset_config.save_path,
+            dataset_type=app_config.dataset_config.type,
+            vector_database_config=app_config.vector_database_config,
+            parallelism=app_config.run_config.parallelism,
+            embedding_batch_size=app_config.run_config.embedding_batch_size,
+            progress_log_interval=app_config.run_config.progress_log_interval,
+        )

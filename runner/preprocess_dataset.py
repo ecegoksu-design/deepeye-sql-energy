@@ -3,6 +3,7 @@ sys.path.append(".")
 from typing import TYPE_CHECKING
 from app.dataset import DatasetFactory, save_dataset
 from app.logger import configure_logger, logger
+from app.services.emissions import track_emissions
 
 if TYPE_CHECKING:
     from app.config.config import DatasetConfig
@@ -21,4 +22,5 @@ if __name__ == "__main__":
 
     app_config = get_config()
     configure_logger(app_config.logger_config.print_level)
-    preprocess_dataset(app_config.dataset_config)
+    with track_emissions("preprocess_dataset", app_config.run_config.save_dir):
+        preprocess_dataset(app_config.dataset_config)

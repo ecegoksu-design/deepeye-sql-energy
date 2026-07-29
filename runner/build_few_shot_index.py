@@ -7,6 +7,7 @@ sys.path.append(".")
 from app.few_shot.index_builder import build_few_shot_index
 from app.llm import LLM
 from app.logger import configure_logger, logger
+from app.services.emissions import track_emissions
 
 
 def main() -> None:
@@ -64,26 +65,27 @@ def main() -> None:
             raise ValueError("[few_shot_index.llm] is required unless --skip_mask_llm is set.")
         llm = LLM(few_shot_config.llm)
 
-    result = build_few_shot_index(
-        dataset_type=dataset_type,
-        root_path=root_path,
-        save_path=save_path,
-        embedding_config=few_shot_config.embedding,
-        llm=llm,
-        mask_cache_path=mask_cache_path,
-        embedding_batch_size=embedding_batch_size,
-        parallelism=parallelism,
-        llm_timeout=app_config.run_config.llm_timeout,
-        progress_log_interval=progress_log_interval,
-        max_samples=max_samples,
-        max_samples_per_db=max_samples_per_db,
-        force_rebuild=force_rebuild,
-        skip_mask_llm=args.skip_mask_llm,
-    )
-    if result.skipped:
-        logger.info(f"Skipped existing few-shot index: {result.manifest_path}")
-    else:
-        logger.info(f"Few-shot index ready: {result.manifest_path}")
+    with track_emissions("build_few_shot_index", app_config.run_config.save_dir):
+        result = build_few_shot_index(
+            dataset_type=dataset_type,
+            root_path=root_path,
+            save_path=save_path,
+            embedding_config=few_shot_config.embedding,
+            llm=llm,
+            mask_cache_path=mask_cache_path,
+            embedding_batch_size=embedding_batch_size,
+            parallelism=parallelism,
+            llm_timeout=app_config.run_config.llm_timeout,
+            progress_log_interval=progress_log_interval,
+            max_samples=max_samples,
+            max_samples_per_db=max_samples_per_db,
+            force_rebuild=force_rebuild,
+            skip_mask_llm=args.skip_mask_llm,
+        )
+        if result.skipped:
+            logger.info(f"Skipped existing few-shot index: {result.manifest_path}")
+        else:
+            logger.info(f"Few-shot index ready: {result.manifest_path}")
 
 
 if __name__ == "__main__":
