@@ -298,6 +298,7 @@ class RunConfig(BaseModel):
     llm_timeout: int = Field(default=300, ge=1, description="Global timeout for explicit LLM requests in seconds")
     progress_log_interval: int = Field(default=50, ge=1, description="Log long-running progress every N completed items")
     checkpoint_interval: int = Field(default=20, ge=1, description="Persist intermediate pipeline checkpoints every N completed items")
+    resource_profile_sample_interval_secs: float = Field(default=5.0, gt=0, description="Sampling interval in seconds for resource profiling")
 
 
 class AppConfig(BaseModel):
@@ -389,6 +390,7 @@ class Config:
             "llm_timeout": run_config.get("llm_timeout", 300) if managed_paths else 300,
             "progress_log_interval": run_config.get("progress_log_interval", 50) if managed_paths else 50,
             "checkpoint_interval": run_config.get("checkpoint_interval", 20) if managed_paths else 20,
+            "resource_profile_sample_interval_secs": run_config.get("resource_profile_sample_interval_secs", 5.0) if managed_paths else 5.0,
         }
         dataset_settings = {
             "type": dataset_type,
