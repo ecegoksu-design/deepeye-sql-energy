@@ -61,11 +61,29 @@ def _query_gpu_metrics() -> List[Dict[str, float]]:
     return rows
 
 
+def _resolve_gpu_indices() -> Optional[List[int]]:
+    raw_value = os.environ.get("RESOURCE_PROFILE_GPU_INDICES")
+    if raw_value is None or not raw_value.strip():
+        return [0, 1, 2, 3]
+
+    indices: List[int] = []
+    for part in raw_value.split(","):
+        part = part.strip()
+        if not part:
+            continue
+        try:
+            indices.append(int(part))
+        except ValueError:
+            continue
+    return indices or [0, 1, 2, 3]
+
+
 class ResourceSampler:
     def __init__(self, phase_name, output_dir, sample_interval_secs=5.0):
         self.phase_name = phase_name
         self.output_dir = Path(output_dir)
-        self.sample_interval_secs = max(0.5, float(sample_interval_secs))
+        self.sample_interval_secs = max(0.1, float(sample_interval_secs))
+        self.gpu_indices = _resolve_gpu_indices()
         self.samples_path = self.output_dir / "samples.csv"
         self.summary_path = self.output_dir / "summary.csv"
         self._thread: threading.Thread | None = None
@@ -98,6 +116,8 @@ class ResourceSampler:
             process_cpu_percent = process.cpu_percent(interval=None)
             system_mem = psutil.virtual_memory()
             gpus = _query_gpu_metrics()
+            if self.gpu_indices is not None:
+                gpus = [gpu for idx, gpu in enumerate(gpus) if idx in self.gpu_indices]
             if gpus:
                 gpu_util_percent = sum(g["gpu_util_percent"] for g in gpus) / len(gpus)
                 gpu_mem_used_gb = sum(g["gpu_mem_used_mb"] for g in gpus) / 1024.0

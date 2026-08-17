@@ -368,10 +368,13 @@ class Config:
         run_config = config.get("run")
         default_llm_profile = (run_config or {}).get("default_llm_profile")
         managed_paths = run_config is not None
-        default_exp_name = f"{dataset_type}-{dataset_split}".strip("-") if dataset_type else "default"
+        max_samples = dataset_config.get("max_samples", None)
+        default_exp_name = f"{dataset_type}_{max_samples}" if dataset_type and max_samples is not None else (
+            f"{dataset_type}-{dataset_split}".strip("-") if dataset_type else "default"
+        )
         if managed_paths:
             run_save_root = Path(run_config.get("save_root", WORKSPACE_ROOT / "runs"))
-            run_exp_name = run_config.get("exp_name", default_exp_name)
+            run_exp_name = run_config.get("exp_name") or default_exp_name
             run_save_dir = Path(run_config.get("save_dir", run_save_root / run_exp_name))
             run_shared_dir = Path(run_config.get("shared_dir", run_save_root / "_shared" / str(dataset_type)))
         else:
