@@ -64,7 +64,9 @@ def _query_gpu_metrics() -> List[Dict[str, float]]:
 def _resolve_gpu_indices() -> Optional[List[int]]:
     raw_value = os.environ.get("RESOURCE_PROFILE_GPU_INDICES")
     if raw_value is None or not raw_value.strip():
-        return [0, 1, 2, 3]
+        # Aggregate all eight GPUs by default; the filter below naturally
+        # ignores indices that are not visible on a smaller deployment.
+        return list(range(8))
 
     indices: List[int] = []
     for part in raw_value.split(","):
@@ -75,7 +77,7 @@ def _resolve_gpu_indices() -> Optional[List[int]]:
             indices.append(int(part))
         except ValueError:
             continue
-    return indices or [0, 1, 2, 3]
+    return indices or list(range(8))
 
 
 class ResourceSampler:
