@@ -229,8 +229,9 @@ def plot_resource_profile(run_dir: Path, output_path: Path) -> None:
                 ax.set_title(display_label)
             if col_idx == 0:
                 ax.set_ylabel(metric_label)
+    dataset_label = run_dir.name.split("_")[0].capitalize()
     if num_queries > 0:
-        fig.suptitle(f"DeepEye-SQL's Resource Profile Timeline ({num_queries} Spider Queries)", fontsize=16)
+        fig.suptitle(f"DeepEye-SQL's Resource Profile Timeline ({num_queries} {dataset_label} Queries)", fontsize=16)
     else:
         fig.suptitle("DeepEye-SQL's Resource Profile Timeline", fontsize=16)
     fig.supxlabel("Time (s)")
