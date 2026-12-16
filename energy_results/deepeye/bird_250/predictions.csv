@@ -1,0 +1,1339 @@
+question_id,database_id,difficulty,question,evidence,gold_sql,predicted_sql,total_time_s,value_retrieval_time_s,schema_linking_time_s,sql_generation_time_s,sql_revision_time_s,sql_selection_time_s,prompt_tokens,completion_tokens,total_tokens
+0,california_schools,simple,What is the highest eligible free rate for K-12 students in the schools in Alameda County?,Eligible free rate for K-12 = `Free Meal Count (K-12)` / `Enrollment (K-12)`,SELECT `Free Meal Count (K-12)` / `Enrollment (K-12)` FROM frpm WHERE `County Name` = 'Alameda' ORDER BY (CAST(`Free Meal Count (K-12)` AS REAL) / `Enrollment (K-12)`) DESC LIMIT 1,"SELECT MAX(`Free Meal Count (K-12)` / `Enrollment (K-12)`) AS highest_rate
+FROM frpm
+INNER JOIN schools ON frpm.CDSCode = schools.CDSCode
+WHERE schools.County = 'Alameda'",1701.678,22.149,801.892,877.522,0.05,0.065,16374,7217,23591
+1,california_schools,moderate,Please list the lowest three eligible free rates for students aged 5-17 in continuation schools.,Eligible free rates for students aged 5-17 = `Free Meal Count (Ages 5-17)` / `Enrollment (Ages 5-17)`,SELECT `Free Meal Count (Ages 5-17)` / `Enrollment (Ages 5-17)` FROM frpm WHERE `Educational Option Type` = 'Continuation School' AND `Free Meal Count (Ages 5-17)` / `Enrollment (Ages 5-17)` IS NOT NULL ORDER BY `Free Meal Count (Ages 5-17)` / `Enrollment (Ages 5-17)` ASC LIMIT 3,"SELECT `Free Meal Count (Ages 5-17)` / `Enrollment (Ages 5-17)` AS rate
+FROM frpm
+WHERE `Educational Option Type` = 'Continuation School'
+AND `Free Meal Count (Ages 5-17)` IS NOT NULL
+AND `Enrollment (Ages 5-17)` IS NOT NULL
+AND `Enrollment (Ages 5-17)` > 0
+ORDER BY rate ASC
+LIMIT 3",3901.678,22.668,1454.964,2076.303,347.606,0.137,29046,12550,41596
+2,california_schools,simple,Please list the zip code of all the charter schools in Fresno County Office of Education.,Charter schools refers to `Charter School (Y/N)` = 1 in the table fprm,SELECT T2.Zip FROM frpm AS T1 INNER JOIN schools AS T2 ON T1.CDSCode = T2.CDSCode WHERE T1.`District Name` = 'Fresno County Office of Education' AND T1.`Charter School (Y/N)` = 1,"SELECT DISTINCT s.Zip
+FROM frpm f
+INNER JOIN schools s ON f.CDSCode = s.CDSCode
+WHERE f.""Charter School (Y/N)"" = 1
+AND f.""County Name"" = 'Fresno'
+AND f.""District Name"" = 'Fresno County Office of Education'",1187.184,22.424,572.745,591.589,0.337,0.089,23026,6869,29895
+3,california_schools,simple,What is the unabbreviated mailing street address of the school with the highest FRPM count for K-12 students?,,SELECT T2.MailStreet FROM frpm AS T1 INNER JOIN schools AS T2 ON T1.CDSCode = T2.CDSCode ORDER BY T1.`FRPM Count (K-12)` DESC LIMIT 1,"SELECT s.""MailStreet""
+FROM frpm f
+INNER JOIN schools s ON f.""CDSCode"" = s.""CDSCode""
+ORDER BY f.""FRPM Count (K-12)"" DESC
+LIMIT 1",1493.43,21.403,822.524,648.656,0.763,0.084,20315,6467,26782
+4,california_schools,moderate,Please list the phone numbers of the direct charter-funded schools that are opened after 2000/1/1.,Charter schools refers to `Charter School (Y/N)` = 1 in the frpm,SELECT T2.Phone FROM frpm AS T1 INNER JOIN schools AS T2 ON T1.CDSCode = T2.CDSCode WHERE T1.`Charter Funding Type` = 'Directly funded' AND T1.`Charter School (Y/N)` = 1 AND T2.OpenDate > '2000-01-01',"SELECT s.Phone
+FROM schools s
+INNER JOIN frpm f ON s.CDSCode = f.CDSCode
+WHERE f.`Charter School (Y/N)` = 1
+  AND f.`Charter Funding Type` = 'Directly funded'
+  AND s.OpenDate > '2000-01-01'",2213.993,22.843,1314.14,791.092,0.776,85.142,22654,7110,29764
+5,california_schools,simple,How many schools with an average score in Math greater than 400 in the SAT test are exclusively virtual?,Exclusively virtual refers to Virtual = 'F',SELECT COUNT(DISTINCT T2.School) FROM satscores AS T1 INNER JOIN schools AS T2 ON T1.cds = T2.CDSCode WHERE T2.Virtual = 'F' AND T1.AvgScrMath > 400,"SELECT COUNT(*) 
+FROM satscores 
+INNER JOIN schools ON satscores.cds = schools.CDSCode 
+WHERE satscores.AvgScrMath > 400 
+AND schools.Virtual = 'F'",1861.564,21.46,1011.135,828.184,0.686,0.099,19373,6045,25418
+6,california_schools,simple,"Among the schools with the SAT test takers of over 500, please list the schools that are magnet schools or offer a magnet program.",Magnet schools or offer a magnet program means that Magnet = 1,SELECT T2.School FROM satscores AS T1 INNER JOIN schools AS T2 ON T1.cds = T2.CDSCode WHERE T2.Magnet = 1 AND T1.NumTstTakr > 500,"SELECT s.sname
+FROM satscores s
+INNER JOIN schools sc ON s.cds = sc.CDSCode
+WHERE s.NumTstTakr > 500 AND sc.Magnet = 1",2515.313,21.53,1127.784,1365.181,0.726,0.092,14265,6824,21089
+7,california_schools,simple,What is the phone number of the school that has the highest number of test takers with an SAT score of over 1500?,,SELECT T2.Phone FROM satscores AS T1 INNER JOIN schools AS T2 ON T1.cds = T2.CDSCode ORDER BY T1.NumGE1500 DESC LIMIT 1,"SELECT s.Phone 
+FROM schools s 
+INNER JOIN satscores sc ON s.CDSCode = sc.cds 
+ORDER BY sc.NumGE1500 DESC 
+LIMIT 1",2474.833,21.941,1471.992,980.052,0.746,0.102,19996,6841,26837
+8,california_schools,simple,What is the number of SAT test takers of the schools with the highest FRPM count for K-12 students?,,SELECT NumTstTakr FROM satscores WHERE cds = ( SELECT CDSCode FROM frpm ORDER BY `FRPM Count (K-12)` DESC LIMIT 1 ),"SELECT s.`NumTstTakr`
+FROM frpm f
+JOIN satscores s ON f.`CDSCode` = s.`cds`
+ORDER BY f.`FRPM Count (K-12)` DESC
+LIMIT 1",11954.193,14.582,978.718,10695.487,265.307,0.099,27987,10212,38199
+9,california_schools,simple,"Among the schools with the average score in Math over 560 in the SAT test, how many schools are directly charter-funded?",,SELECT COUNT(T2.`School Code`) FROM satscores AS T1 INNER JOIN frpm AS T2 ON T1.cds = T2.CDSCode WHERE T1.AvgScrMath > 560 AND T2.`Charter Funding Type` = 'Directly funded',"SELECT COUNT(*) 
+FROM satscores 
+INNER JOIN schools ON satscores.cds = schools.CDSCode 
+WHERE satscores.AvgScrMath > 560 
+AND schools.FundingType = 'Directly funded'",1211.125,13.896,486.086,560.983,150.1,0.06,18785,6706,25491
+10,california_schools,simple,"For the school with the highest average score in Reading in the SAT test, what is its FRPM count for students aged 5-17?",,SELECT T2.`FRPM Count (Ages 5-17)` FROM satscores AS T1 INNER JOIN frpm AS T2 ON T1.cds = T2.CDSCode ORDER BY T1.AvgScrRead DESC LIMIT 1,"SELECT f.""FRPM Count (Ages 5-17)""
+FROM satscores s
+JOIN frpm f ON s.cds = f.CDSCode
+ORDER BY s.AvgScrRead DESC
+LIMIT 1",1822.652,15.77,742.357,914.727,149.764,0.034,19116,7469,26585
+11,california_schools,simple,Please list the codes of the schools with a total enrollment of over 500.,Total enrollment can be represented by `Enrollment (K-12)` + `Enrollment (Ages 5-17)`,SELECT T2.CDSCode FROM schools AS T1 INNER JOIN frpm AS T2 ON T1.CDSCode = T2.CDSCode WHERE T2.`Enrollment (K-12)` + T2.`Enrollment (Ages 5-17)` > 500,SELECT `CDSCode` FROM frpm WHERE (`Enrollment (K-12)` + `Enrollment (Ages 5-17)`) > 500 AND `Enrollment (Ages 5-17)` IS NOT NULL,3433.183,21.705,831.207,2428.211,149.832,2.228,14847,6525,21372
+12,california_schools,moderate,"Among the schools with an SAT excellence rate of over 0.3, what is the highest eligible free rate for students aged 5-17?",Excellence rate = NumGE1500 / NumTstTakr; Eligible free rates for students aged 5-17 = `Free Meal Count (Ages 5-17)` / `Enrollment (Ages 5-17)`,SELECT MAX(CAST(T1.`Free Meal Count (Ages 5-17)` AS REAL) / T1.`Enrollment (Ages 5-17)`) FROM frpm AS T1 INNER JOIN satscores AS T2 ON T1.CDSCode = T2.cds WHERE CAST(T2.NumGE1500 AS REAL) / T2.NumTstTakr > 0.3,"SELECT MAX(f.""Free Meal Count (Ages 5-17)"" * 1.0 / f.""Enrollment (Ages 5-17)"") AS highest_eligible_free_rate
+FROM satscores s
+INNER JOIN frpm f ON s.cds = f.CDSCode
+INNER JOIN schools sc ON s.cds = sc.CDSCode
+WHERE (s.NumGE1500 * 1.0 / s.NumTstTakr) > 0.3
+AND s.NumGE1500 IS NOT NULL 
+AND s.NumTstTakr IS NOT NULL
+AND f.""Free Meal Count (Ages 5-17)"" IS NOT NULL
+AND f.""Enrollment (Ages 5-17)"" IS NOT NULL
+AND f.""Enrollment (Ages 5-17)"" > 0",11703.294,21.327,1702.085,9660.779,319.019,0.083,17292,9872,27164
+13,california_schools,simple,Please list the phone numbers of the schools with the top 3 SAT excellence rate.,Excellence rate = NumGE1500 / NumTstTakr,SELECT T1.Phone FROM schools AS T1 INNER JOIN satscores AS T2 ON T1.CDSCode = T2.cds ORDER BY CAST(T2.NumGE1500 AS REAL) / T2.NumTstTakr DESC LIMIT 3,"SELECT Phone 
+FROM schools s 
+JOIN satscores sc ON s.CDSCode = sc.cds 
+WHERE sc.NumGE1500 IS NOT NULL 
+ORDER BY CAST(sc.NumGE1500 AS FLOAT) / sc.NumTstTakr DESC 
+LIMIT 3",1804.726,20.771,675.168,935.942,172.799,0.045,21067,7369,28436
+14,california_schools,simple,"List the top five schools, by descending order, from the highest to the lowest, the most number of Enrollment (Ages 5-17). Please give their NCES school identification number.",,SELECT T1.NCESSchool FROM schools AS T1 INNER JOIN frpm AS T2 ON T1.CDSCode = T2.CDSCode ORDER BY T2.`Enrollment (Ages 5-17)` DESC LIMIT 5,"SELECT s.""NCESSchool""
+FROM schools s
+INNER JOIN frpm f ON s.""CDSCode"" = f.""CDSCode""
+ORDER BY f.""Enrollment (Ages 5-17)"" DESC
+LIMIT 5",1811.611,18.945,677.095,942.561,172.848,0.163,19007,6877,25884
+15,california_schools,simple,Which active district has the highest average score in Reading?,,SELECT T1.District FROM schools AS T1 INNER JOIN satscores AS T2 ON T1.CDSCode = T2.cds WHERE T1.StatusType = 'Active' ORDER BY T2.AvgScrRead DESC LIMIT 1,"SELECT s.dname
+FROM schools sc
+INNER JOIN satscores s ON sc.CDSCode = s.cds
+WHERE sc.StatusType = 'Active'
+ORDER BY s.AvgScrRead DESC
+LIMIT 1",2358.516,12.047,1320.476,917.984,23.244,84.764,20976,6801,27777
+16,california_schools,simple,How many schools in merged Alameda have number of test takers less than 100?,,SELECT COUNT(T1.CDSCode) FROM schools AS T1 INNER JOIN satscores AS T2 ON T1.CDSCode = T2.cds WHERE T1.StatusType = 'Merged' AND T2.NumTstTakr < 100 AND T1.County = 'Lake',"SELECT COUNT(*) 
+FROM schools s
+INNER JOIN satscores sc ON s.CDSCode = sc.cds
+WHERE s.County = 'Alameda' 
+AND s.StatusType = 'Merged' 
+AND sc.NumTstTakr < 100",1630.259,13.9,918.313,674.73,23.258,0.057,20758,7176,27934
+17,california_schools,simple,"Rank schools by their average score in Writing where the score is greater than 499, showing their charter numbers.",Valid charter number means the number is not null,"SELECT CharterNum, AvgScrWrite, RANK() OVER (ORDER BY AvgScrWrite DESC) AS WritingScoreRank FROM schools AS T1  INNER JOIN satscores AS T2 ON T1.CDSCode = T2.cds WHERE T2.AvgScrWrite > 499 AND CharterNum is not null","SELECT s.sname, s.AvgScrWrite, sc.CharterNum
+FROM satscores s
+INNER JOIN schools sc ON s.cds = sc.CDSCode
+WHERE s.AvgScrWrite > 499 AND sc.CharterNum IS NOT NULL
+ORDER BY s.AvgScrWrite DESC",1761.829,18.275,624.24,902.919,131.646,84.747,22029,7495,29524
+18,california_schools,simple,How many schools in Fresno (directly funded) have number of test takers not more than 250?,,SELECT COUNT(T1.CDSCode) FROM frpm AS T1 INNER JOIN satscores AS T2 ON T1.CDSCode = T2.cds WHERE T1.`Charter Funding Type` = 'Directly funded' AND T1.`County Name` = 'Fresno' AND T2.NumTstTakr <= 250,"SELECT COUNT(*) 
+FROM schools s 
+INNER JOIN satscores ss ON s.CDSCode = ss.cds 
+WHERE s.County = 'Fresno' 
+AND s.FundingType = 'Directly funded' 
+AND ss.NumTstTakr <= 250",1954.653,13.945,1346.107,563.016,31.501,0.084,20646,7691,28337
+19,california_schools,simple,What is the phone number of the school that has the highest average score in Math?,,SELECT T1.Phone FROM schools AS T1 INNER JOIN satscores AS T2 ON T1.CDSCode = T2.cds ORDER BY T2.AvgScrMath DESC LIMIT 1,"SELECT schools.Phone
+FROM satscores
+INNER JOIN schools ON satscores.cds = schools.CDSCode
+ORDER BY satscores.AvgScrMath DESC
+LIMIT 1",1370.365,12.156,690.434,636.22,31.479,0.076,18663,5712,24375
+20,california_schools,simple,How many schools in Amador which the Low Grade is 9 and the High Grade is 12?,,SELECT COUNT(T1.`School Name`) FROM frpm AS T1 INNER JOIN schools AS T2 ON T1.CDSCode = T2.CDSCode WHERE T2.County = 'Amador' AND T1.`Low Grade` = 9 AND T1.`High Grade` = 12,"SELECT COUNT(*) 
+FROM frpm 
+INNER JOIN schools ON frpm.""CDSCode"" = schools.""CDSCode""
+WHERE frpm.""County Name"" = 'Amador' 
+AND frpm.""Low Grade"" = '9' 
+AND frpm.""High Grade"" = '12'",1568.025,14.864,721.38,665.808,165.902,0.07,21847,7160,29007
+21,california_schools,simple,In Los Angeles how many schools have more than 500 free meals but less than 700 free or reduced price meals for K-12?,,SELECT COUNT(CDSCode) FROM frpm WHERE `County Name` = 'Los Angeles' AND `Free Meal Count (K-12)` > 500 AND `FRPM Count (K-12)`< 700,"SELECT COUNT(*) 
+FROM frpm 
+JOIN schools ON frpm.CDSCode = schools.CDSCode
+WHERE frpm.""County Name"" = 'Los Angeles' 
+AND frpm.""Free Meal Count (K-12)"" > 500 
+AND frpm.""FRPM Count (K-12)"" < 700
+AND frpm.""Free Meal Count (K-12)"" IS NOT NULL
+AND frpm.""FRPM Count (K-12)"" IS NOT NULL",1856.349,21.36,834.476,943.798,56.461,0.254,21445,7469,28914
+22,california_schools,simple,Which school in Contra Costa has the highest number of test takers?,,SELECT sname FROM satscores WHERE cname = 'Contra Costa' AND sname IS NOT NULL ORDER BY NumTstTakr DESC LIMIT 1,SELECT sname FROM satscores WHERE cname = 'Contra Costa' AND sname IS NOT NULL AND TRIM(sname) != '' ORDER BY NumTstTakr DESC LIMIT 1,2271.685,20.021,755.416,1153.471,342.765,0.013,26424,10791,37215
+23,california_schools,moderate,List the names of schools with more than 30 difference in enrollements between K-12 and ages 5-17? Please also give the full street adress of the schools.,Diffrence in enrollement = `Enrollment (K-12)` - `Enrollment (Ages 5-17)`,"SELECT T1.School, T1.Street FROM schools AS T1 INNER JOIN frpm AS T2 ON T1.CDSCode = T2.CDSCode WHERE T2.`Enrollment (K-12)` - T2.`Enrollment (Ages 5-17)` > 30","SELECT s.`School`, s.`Street` 
+FROM schools s 
+INNER JOIN frpm f ON s.`CDSCode` = f.`CDSCode` 
+WHERE f.`Enrollment (K-12)` - f.`Enrollment (Ages 5-17)` > 30 
+AND f.`Enrollment (Ages 5-17)` IS NOT NULL",1771.581,23.476,650.916,1003.765,91.699,1.725,15205,7680,22885
+24,california_schools,moderate,Give the names of the schools with the percent eligible for free meals in K-12 is more than 0.1 and test takers whose test score is greater than or equal to 1500?,Percent eligible for free meals = Free Meal Count (K-12) / Total (Enrollment (K-12),SELECT T2.`School Name` FROM satscores AS T1 INNER JOIN frpm AS T2 ON T1.cds = T2.CDSCode WHERE CAST(T2.`Free Meal Count (K-12)` AS REAL) / T2.`Enrollment (K-12)` > 0.1 AND T1.NumGE1500 > 0,"SELECT 
+    frpm.`School Name`
+FROM 
+    frpm
+JOIN 
+    satscores ON frpm.CDSCode = satscores.cds
+WHERE 
+    frpm.`Percent (%) Eligible Free (K-12)` > 0.1
+    AND satscores.NumGE1500 > 0",5176.428,23.01,842.552,4018.787,206.89,85.19,22695,9357,32052
+25,california_schools,moderate,"Name schools in Riverside which the average of average math score for SAT is grater than 400, what is the funding type of these schools?",Average of average math = sum(average math scores) / count(schools).,"SELECT T1.sname, T2.`Charter Funding Type` FROM satscores AS T1 INNER JOIN frpm AS T2 ON T1.cds = T2.CDSCode WHERE T2.`District Name` LIKE 'Riverside%' GROUP BY T1.sname, T2.`Charter Funding Type` HAVING CAST(SUM(T1.AvgScrMath) AS REAL) / COUNT(T1.cds) > 400","SELECT s.`School`, s.`FundingType` 
+FROM `schools` s 
+JOIN `satscores` sc ON s.`CDSCode` = sc.`cds` 
+WHERE s.`County` = 'Riverside' 
+GROUP BY s.`School`, s.`FundingType`
+HAVING AVG(sc.`AvgScrMath`) > 400",15858.793,21.658,1318.48,14463.637,54.532,0.486,13431,6737,20168
+26,california_schools,moderate,State the names and full communication address of high schools in Monterey which has more than 800 free or reduced price meals for ages 15-17?,"Full communication address should include Street, City, State and zip code if any.","SELECT T1.`School Name`, T2.Street, T2.City, T2.State, T2.Zip FROM frpm AS T1 INNER JOIN schools AS T2 ON T1.CDSCode = T2.CDSCode WHERE T2.County = 'Monterey' AND T1.`Free Meal Count (Ages 5-17)` > 800 AND T1.`School Type` = 'High Schools (Public)'","SELECT s.School, s.Street, s.City, s.State, s.Zip
+FROM schools s
+INNER JOIN frpm f ON s.CDSCode = f.CDSCode
+WHERE f.""County Name"" = 'Monterey' 
+AND s.County = 'Monterey'
+AND f.""FRPM Count (Ages 5-17)"" > 800
+AND (s.SOCType = 'High Schools (Public)' OR s.SOCType = 'High Schools In 1 School Dist. (Public)')
+AND s.School IS NOT NULL
+ORDER BY s.School",2561.579,30.903,617.837,1700.255,212.218,0.367,30712,10965,41677
+27,california_schools,moderate,"What is the average score in writing for the schools that were opened after 1991 or closed before 2000? List the school names along with the score. Also, list the communication number of the schools if there is any.",Communication number refers to phone number.,"SELECT T2.School, T1.AvgScrWrite, T2.Phone FROM schools AS T2 LEFT JOIN satscores AS T1 ON T2.CDSCode = T1.cds WHERE strftime('%Y', T2.OpenDate) > '1991' OR strftime('%Y', T2.ClosedDate) < '2000'","SELECT 
+    schools.School,
+    satscores.AvgScrWrite,
+    schools.Phone
+FROM 
+    schools
+INNER JOIN 
+    satscores ON schools.CDSCode = satscores.cds
+WHERE 
+    schools.OpenDate > '1991-12-31'
+    OR 
+    schools.ClosedDate < '2000-01-01';",2030.59,26.942,436.35,1195.506,287.253,84.539,25045,8520,33565
+28,california_schools,challenging,"Consider the average difference between K-12 enrollment and 15-17 enrollment of schools that are locally funded, list the names and DOC type of schools which has a difference above this average.",Difference between K-12 enrollment and 15-17 enrollment can be computed by `Enrollment (K-12)` - `Enrollment (Ages 5-17)`,"SELECT T2.School, T2.DOC FROM frpm AS T1 INNER JOIN schools AS T2 ON T1.CDSCode = T2.CDSCode WHERE T2.FundingType = 'Locally funded' AND (T1.`Enrollment (K-12)` - T1.`Enrollment (Ages 5-17)`) > (SELECT AVG(T3.`Enrollment (K-12)` - T3.`Enrollment (Ages 5-17)`) FROM frpm AS T3 INNER JOIN schools AS T4 ON T3.CDSCode = T4.CDSCode WHERE T4.FundingType = 'Locally funded')","SELECT s.""School"", s.""DOCType""
+FROM frpm f
+JOIN schools s ON f.""CDSCode"" = s.""CDSCode""
+WHERE s.""FundingType"" = 'Locally funded'
+  AND (f.""Enrollment (K-12)"" - f.""Enrollment (Ages 5-17)"") > (
+    SELECT AVG(f2.""Enrollment (K-12)"" - f2.""Enrollment (Ages 5-17)"")
+    FROM frpm f2
+    JOIN schools s2 ON f2.""CDSCode"" = s2.""CDSCode""
+    WHERE s2.""FundingType"" = 'Locally funded'
+  )",3070.852,32.253,563.998,2140.55,333.635,0.415,18518,10483,29001
+29,california_schools,simple,When did the first-through-twelfth-grade school with the largest enrollment open?,K-12 means First-through-twelfth-grade,SELECT T2.OpenDate FROM frpm AS T1 INNER JOIN schools AS T2 ON T1.CDSCode = T2.CDSCode ORDER BY T1.`Enrollment (K-12)` DESC LIMIT 1,"SELECT s.OpenDate 
+FROM schools s 
+INNER JOIN frpm f ON s.CDSCode = f.CDSCode 
+WHERE s.GSoffered = 'K-12' 
+ORDER BY f.`Enrollment (K-12)` DESC 
+LIMIT 1",2790.569,15.898,1225.43,1410.588,138.559,0.093,15561,7602,23163
+30,california_schools,simple,Which cities have the top 5 lowest enrollment number for students in grades 1 through 12?,K-12 refers to students in grades 1 through 12.,SELECT T2.City FROM frpm AS T1 INNER JOIN schools AS T2 ON T1.CDSCode = T2.CDSCode GROUP BY T2.City ORDER BY SUM(T1.`Enrollment (K-12)`) ASC LIMIT 5,"SELECT City
+FROM frpm INNER JOIN schools ON frpm.CDSCode = schools.CDSCode
+ORDER BY `Enrollment (K-12)` ASC
+LIMIT 5",2111.357,22.606,884.589,1001.449,118.949,83.763,16870,6566,23436
+31,california_schools,moderate,What is the eligible free rate of the 10th and 11th schools with the highest enrolment for students in grades 1 through 12?,K-12 refers to students in grades 1 through 12; Eligible free rate for K-12 = `Free Meal Count (K-12)` / `Enrollment (K-12)`,"SELECT CAST(`Free Meal Count (K-12)` AS REAL) / `Enrollment (K-12)` FROM frpm ORDER BY `Enrollment (K-12)` DESC LIMIT 9, 2","SELECT (`Free Meal Count (K-12)` / `Enrollment (K-12)`) AS eligible_free_rate
+FROM frpm
+ORDER BY `Enrollment (K-12)` DESC
+LIMIT 2 OFFSET 9",3416.659,27.317,935.907,2248.995,110.976,93.465,18215,8780,26995
+32,california_schools,moderate,What is the eligible free or reduced price meal rate for the top 5 schools in grades 1-12 with the highest free or reduced price meal count of the schools with the ownership code 66?,grades 1-12 means K-12; Eligible free or reduced price meal rate for K-12 = `FRPM Count (K-12)` / `Enrollment (K-12)`,SELECT CAST(T1.`FRPM Count (K-12)` AS REAL) / T1.`Enrollment (K-12)` FROM frpm AS T1 INNER JOIN schools AS T2 ON T1.CDSCode = T2.CDSCode WHERE T2.SOC = 66 ORDER BY T1.`FRPM Count (K-12)` DESC LIMIT 5,"SELECT (f.""FRPM Count (K-12)"" / f.""Enrollment (K-12)"") AS rate
+FROM schools s
+INNER JOIN frpm f ON s.""CDSCode"" = f.""CDSCode""
+WHERE s.""SOC"" = '66' 
+AND s.""GSserved"" = 'K-12'
+ORDER BY f.""FRPM Count (K-12)"" DESC
+LIMIT 5",7178.597,30.242,863.607,5840.096,338.025,106.628,29197,10240,39437
+33,california_schools,moderate,"If there are any, what are the websites address of the schools with a free meal count of 1,900-2,000 to students aged 5-17? Include the name of the school.",,"SELECT T2.Website, T1.`School Name` FROM frpm AS T1 INNER JOIN schools AS T2 ON T1.CDSCode = T2.CDSCode WHERE T1.`Free Meal Count (Ages 5-17)` BETWEEN 1900 AND 2000 AND T2.Website IS NOT NULL","SELECT s.Website, s.School
+FROM schools s
+INNER JOIN frpm f ON s.CDSCode = f.CDSCode
+WHERE f.""Free Meal Count (Ages 5-17)"" BETWEEN 1900 AND 2000",2057.973,28.255,427.442,1566.163,36.036,0.076,19582,6920,26502
+34,california_schools,moderate,What is the free rate for students between the ages of 5 and 17 at the school run by Kacey Gibson?,Eligible free rates for students aged 5-17 = `Free Meal Count (Ages 5-17)` / `Enrollment (Ages 5-17)`,SELECT CAST(T2.`Free Meal Count (Ages 5-17)` AS REAL) / T2.`Enrollment (Ages 5-17)` FROM schools AS T1 INNER JOIN frpm AS T2 ON T1.CDSCode = T2.CDSCode WHERE T1.AdmFName1 = 'Kacey' AND T1.AdmLName1 = 'Gibson',"SELECT CAST(f.""Free Meal Count (Ages 5-17)"" AS REAL) / f.""Enrollment (Ages 5-17)"" AS free_rate
+FROM schools s
+INNER JOIN frpm f ON s.""CDSCode"" = f.""CDSCode""
+WHERE s.""AdmFName1"" = 'Kacey' AND s.""AdmLName1"" = 'Gibson'",6564.401,21.507,5178.405,1328.452,35.983,0.054,14610,7781,22391
+35,california_schools,moderate,What is the administrator's email address of the chartered school with the fewest students enrolled in grades 1 through 12?,Charted school means `Charter School (Y/N)` = 1 in the table frpm; Students enrolled in grades 1 through 12 refers to `Enrollment (K-12)`,SELECT T2.AdmEmail1 FROM frpm AS T1 INNER JOIN schools AS T2 ON T1.CDSCode = T2.CDSCode WHERE T1.`Charter School (Y/N)` = 1 ORDER BY T1.`Enrollment (K-12)` ASC LIMIT 1,"SELECT COALESCE(s.AdmEmail1, s.AdmEmail2, s.AdmEmail3) AS administrator_email
+FROM frpm f
+INNER JOIN schools s ON f.""CDSCode"" = s.""CDSCode""
+WHERE f.""Charter School (Y/N)"" = 1
+ORDER BY f.""Enrollment (K-12)"" ASC
+LIMIT 1",1871.881,26.875,1249.808,559.19,35.968,0.04,21437,7609,29046
+36,california_schools,challenging,Under whose administration is the school with the highest number of students scoring 1500 or more on the SAT? Indicate their full names.,"full name means first name, last name; There are at most 3 administrators for each school; SAT Scores are greater or equal to 1500 refers to NumGE1500","SELECT T2.AdmFName1, T2.AdmLName1, T2.AdmFName2, T2.AdmLName2, T2.AdmFName3, T2.AdmLName3 FROM satscores AS T1 INNER JOIN schools AS T2 ON T1.cds = T2.CDSCode ORDER BY T1.NumGE1500 DESC LIMIT 1","SELECT s.AdmFName1, s.AdmLName1, s.AdmFName2, s.AdmLName2, s.AdmFName3, s.AdmLName3
+FROM schools s
+INNER JOIN satscores sat ON s.CDSCode = sat.cds
+ORDER BY sat.NumGE1500 DESC
+LIMIT 1",1768.771,20.271,453.674,1162.583,132.198,0.046,18066,9101,27167
+37,california_schools,moderate,"What is the complete address of the school with the lowest excellence rate? Indicate the Street, City, Zip and State.","Execellence Rate = NumGE1500 / NumTstTakr; complete address has Street, City, State, Zip code","SELECT T2.Street, T2.City, T2.State, T2.Zip FROM satscores AS T1 INNER JOIN schools AS T2 ON T1.cds = T2.CDSCode ORDER BY CAST(T1.NumGE1500 AS REAL) / T1.NumTstTakr ASC LIMIT 1","SELECT s.Street, s.City, s.Zip, s.State
+FROM schools s
+JOIN satscores sc ON s.CDSCode = sc.cds
+WHERE sc.NumGE1500 IS NOT NULL
+ORDER BY CAST(sc.NumGE1500 AS FLOAT) / sc.NumTstTakr ASC
+LIMIT 1",1245.209,19.03,552.452,661.143,12.549,0.035,19782,7395,27177
+38,california_schools,simple,"What are the webpages for the Los Angeles County school that has between 2,000 and 3,000 test takers?",,SELECT T2.Website FROM satscores AS T1 INNER JOIN schools AS T2 ON T1.cds = T2.CDSCode WHERE T1.NumTstTakr BETWEEN 2000 AND 3000 AND T2.County = 'Los Angeles',"SELECT s.Website
+FROM schools s
+INNER JOIN satscores ss ON s.CDSCode = ss.cds
+WHERE s.County = 'Los Angeles' 
+AND ss.NumTstTakr BETWEEN 2000 AND 3000",1502.558,17.273,710.055,762.628,12.549,0.054,14047,6994,21041
+39,california_schools,simple,What is the average number of test takers from Fresno schools that opened between 1/1/1980 and 12/31/1980?,between 1/1/1980 and 12/31/1980 means the year = 1980,"SELECT AVG(T1.NumTstTakr) FROM satscores AS T1 INNER JOIN schools AS T2 ON T1.cds = T2.CDSCode WHERE strftime('%Y', T2.OpenDate) = '1980' AND T2.County = 'Fresno'","SELECT AVG(satscores.NumTstTakr)
+FROM schools
+JOIN satscores ON schools.CDSCode = satscores.cds
+WHERE schools.County = 'Fresno' AND STRFTIME('%Y', schools.OpenDate) = '1980'",2000.347,12.723,1106.08,868.923,12.563,0.057,15436,7687,23123
+40,california_schools,moderate,What is the telephone number for the school with the lowest average score in reading in Fresno Unified?,Fresno Unified is a name of district;,SELECT T2.Phone FROM satscores AS T1 INNER JOIN schools AS T2 ON T1.cds = T2.CDSCode WHERE T2.District = 'Fresno Unified' AND T1.AvgScrRead IS NOT NULL ORDER BY T1.AvgScrRead ASC LIMIT 1,"SELECT s.Phone
+FROM schools AS s
+INNER JOIN satscores AS sc ON s.CDSCode = sc.cds
+WHERE sc.dname = 'Fresno Unified'
+ORDER BY sc.AvgScrRead ASC
+LIMIT 1",1257.494,17.963,656.844,582.567,0.1,0.021,21164,6313,27477
+41,california_schools,simple,List the names of virtual schools that are among the top 5 in their respective counties based on average reading scores.,Exclusively virtual refers to Virtual = 'F'; respective counties means PARTITION BY County,"SELECT School FROM (SELECT T2.School,T1.AvgScrRead, RANK() OVER (PARTITION BY T2.County ORDER BY T1.AvgScrRead DESC) AS rnk FROM satscores AS T1 INNER JOIN schools AS T2 ON T1.cds = T2.CDSCode WHERE T2.Virtual = 'F' ) ranked_schools WHERE rnk <= 5","SELECT School
+FROM (
+    SELECT s.School,
+           ss.AvgScrRead,
+           ss.cname,
+           ROW_NUMBER() OVER (PARTITION BY ss.cname ORDER BY ss.AvgScrRead DESC) as rn
+    FROM schools s
+    INNER JOIN satscores ss ON s.CDSCode = ss.cds
+    WHERE s.Virtual = 'F'
+) ranked
+WHERE rn <= 5",1982.727,21.977,1308.157,651.653,0.406,0.534,21759,8559,30318
+42,california_schools,simple,What is the type of education offered in the school who scored the highest average in Math?,,SELECT T2.EdOpsName FROM satscores AS T1 INNER JOIN schools AS T2 ON T1.cds = T2.CDSCode ORDER BY T1.AvgScrMath DESC LIMIT 1,"SELECT s.EdOpsName
+FROM satscores sc
+INNER JOIN schools s ON sc.cds = s.CDSCode
+ORDER BY sc.AvgScrMath DESC
+LIMIT 1",1312.294,16.066,794.396,501.438,0.377,0.017,18989,5607,24596
+43,california_schools,moderate,"What is the average math score of the school with the lowest average score for all subjects, and in which county is it located?",Average score for all subjects can be computed by AvgScrMath + AvgScrRead + AvgScrWrite,"SELECT T1.AvgScrMath, T2.County FROM satscores AS T1 INNER JOIN schools AS T2 ON T1.cds = T2.CDSCode WHERE T1.AvgScrMath IS NOT NULL ORDER BY T1.AvgScrMath + T1.AvgScrRead + T1.AvgScrWrite ASC LIMIT 1","SELECT s.AvgScrMath, s.cname
+FROM satscores s
+JOIN schools sc ON s.cds = sc.CDSCode
+ORDER BY (s.AvgScrMath + s.AvgScrRead + s.AvgScrWrite) ASC
+LIMIT 1",1995.944,16.84,1185.215,647.408,146.47,0.011,20896,7606,28502
+44,california_schools,simple,What is the average writing score of the school who has the highest number of test takers whose total SAT sscores are greater or equal to 1500? Indicate the city to where the school is situated.,,"SELECT T1.AvgScrWrite, T2.City FROM satscores AS T1 INNER JOIN schools AS T2 ON T1.cds = T2.CDSCode ORDER BY T1.NumGE1500 DESC LIMIT 1","SELECT s.AvgScrWrite, sc.City
+FROM satscores s
+INNER JOIN schools sc ON s.cds = sc.CDSCode
+WHERE s.NumGE1500 IS NOT NULL
+ORDER BY s.NumGE1500 DESC
+LIMIT 1",1103.853,23.873,430.627,637.106,12.236,0.011,20142,7021,27163
+45,california_schools,moderate,What is the average writing score of each of the schools managed by Ricci Ulrich? List the schools and the corresponding average writing scores.,"Usually, administrators manage the school stuff.","SELECT T2.School, T1.AvgScrWrite FROM satscores AS T1 INNER JOIN schools AS T2 ON T1.cds = T2.CDSCode WHERE T2.AdmFName1 = 'Ricci' AND T2.AdmLName1 = 'Ulrich'","SELECT s.School, sc.AvgScrWrite
+FROM schools s
+INNER JOIN satscores sc ON s.CDSCode = sc.cds
+WHERE s.AdmFName1 = 'Ricci' AND s.AdmLName1 = 'Ulrich'",2098.088,16.877,1236.818,832.051,12.295,0.048,19046,6747,25793
+46,california_schools,simple,Which state special schools have the highest number of enrollees from grades 1 through 12?,State Special Schools refers to DOC = 31; Grades 1 through 12 means K-12,SELECT T2.School FROM frpm AS T1 INNER JOIN schools AS T2 ON T1.CDSCode = T2.CDSCode WHERE T2.DOC = 31 ORDER BY T1.`Enrollment (K-12)` DESC LIMIT 1,"SELECT 
+    s.School,           
+    f.""Enrollment (K-12)"" AS enrollment  
+FROM 
+    schools s          
+JOIN 
+    frpm f             
+    ON s.CDSCode = f.CDSCode  
+WHERE 
+    s.DOC = '31'       
+ORDER BY 
+    f.""Enrollment (K-12)"" DESC  
+LIMIT 1;",7211.76,23.344,5588.721,1526.576,0.147,72.972,20376,9122,29498
+47,california_schools,moderate,What is the monthly average number of schools that opened in Alameda County under the jurisdiction of the Elementary School District in 1980?,Elementary School District refers to DOC = 52; Monthly average number of schools that opened in 1980 = count(schools that opened in 1980) / 12,"SELECT CAST(COUNT(School) AS REAL) / 12 FROM schools WHERE DOC = 52 AND County = 'Alameda' AND strftime('%Y', OpenDate) = '1980'",SELECT COUNT(*) / 12.0 FROM schools WHERE County = 'Alameda' AND DOC = '52' AND OpenDate LIKE '1980%',1311.568,22.183,501.866,787.296,0.127,0.095,21451,6674,28125
+48,california_schools,moderate,What is the ratio of merged Unified School District schools in Orange County to merged Elementary School District schools?,Elementary School District refers to DOC = 52; Unified School District refers to DOC = 54.,SELECT CAST(SUM(CASE WHEN DOC = 54 THEN 1 ELSE 0 END) AS REAL) / SUM(CASE WHEN DOC = 52 THEN 1 ELSE 0 END) FROM schools WHERE StatusType = 'Merged' AND County = 'Orange',"SELECT 
+    CAST(SUM(CASE WHEN DOC = '54' THEN 1 ELSE 0 END) AS REAL) / 
+    SUM(CASE WHEN DOC = '52' THEN 1 ELSE 0 END) AS ratio
+FROM schools
+WHERE County = 'Orange' 
+    AND StatusType = 'Merged'
+    AND DOC IN ('52', '54')",2084.448,20.672,1246.529,817.1,0.098,0.049,21371,7447,28818
+49,california_schools,moderate,Which different county has the most number of closed schools? Please provide the name of each school as well as the closure date.,Closure date and closed date are synonyms; 'Closed' was mentioned in schools.StatusType.,"SELECT DISTINCT County, School, ClosedDate FROM schools WHERE County = ( SELECT County FROM schools WHERE StatusType = 'Closed' GROUP BY County ORDER BY COUNT(School) DESC LIMIT 1 ) AND StatusType = 'Closed' AND school IS NOT NULL","SELECT s.County, s.School, s.ClosedDate
+FROM schools s
+WHERE s.County = (
+    SELECT County
+    FROM schools
+    WHERE StatusType = 'Closed'
+    GROUP BY County
+    ORDER BY COUNT(*) DESC
+    LIMIT 1
+)
+AND s.StatusType = 'Closed'
+ORDER BY s.School",6480.964,15.178,2201.558,4263.786,0.19,0.251,18658,8565,27223
+50,california_schools,simple,What is the postal street address for the school with the 7th highest Math average? Indicate the school's name.,Postal street and mailing street are synonyms.,"SELECT T2.MailStreet, T2.School FROM satscores AS T1 INNER JOIN schools AS T2 ON T1.cds = T2.CDSCode ORDER BY T1.AvgScrMath DESC LIMIT 6, 1","SELECT 
+    s.MailStrAbr AS PostalAddress,
+    sc.sname AS SchoolName
+FROM 
+    satscores sc
+JOIN 
+    schools s ON sc.cds = s.CDSCode
+ORDER BY 
+    sc.AvgScrMath DESC
+LIMIT 1 OFFSET 6;",1382.61,12.765,359.885,937.188,0.158,72.614,21268,6610,27878
+51,california_schools,simple,In which mailing street address can you find the school that has the lowest average score in reading? Also give the school's name.,,"SELECT T2.MailStreet, T2.School FROM satscores AS T1 INNER JOIN schools AS T2 ON T1.cds = T2.CDSCode WHERE T1.AvgScrRead IS NOT NULL ORDER BY T1.AvgScrRead ASC LIMIT 1","SELECT schools.MailStreet, satscores.sname
+FROM satscores
+INNER JOIN schools ON satscores.cds = schools.CDSCode
+ORDER BY satscores.AvgScrRead ASC
+LIMIT 1",1877.415,15.158,696.421,1088.628,77.174,0.034,20782,6807,27589
+52,california_schools,simple,What is the total number of schools whose total SAT scores are greater or equal to 1500 whose mailing city is Lakeport?,Total SAT scores can be computed by AvgScrRead + AvgScrMath + AvgScrWrite,SELECT COUNT(T1.cds) FROM satscores AS T1 INNER JOIN schools AS T2 ON T1.cds = T2.CDSCode WHERE T2.MailCity = 'Lakeport' AND (T1.AvgScrRead + T1.AvgScrMath + T1.AvgScrWrite) >= 1500,"SELECT COUNT(*) 
+FROM satscores 
+INNER JOIN schools ON satscores.cds = schools.CDSCode 
+WHERE (satscores.AvgScrRead + satscores.AvgScrMath + satscores.AvgScrWrite) >= 1500 
+AND schools.MailCity = 'Lakeport'",1526.614,19.107,831.168,648.45,27.802,0.087,20519,7298,27817
+53,california_schools,simple,How many test takers are there at the school/s whose mailing city address is in Fresno?,,SELECT T1.NumTstTakr FROM satscores AS T1 INNER JOIN schools AS T2 ON T1.cds = T2.CDSCode WHERE T2.MailCity = 'Fresno',"SELECT SUM(satscores.NumTstTakr) AS total_test_takers
+FROM schools
+INNER JOIN satscores ON schools.CDSCode = satscores.cds
+WHERE schools.MailCity = 'Fresno'",1537.321,13.187,882.999,640.943,0.128,0.064,19734,6447,26181
+54,california_schools,simple,Please specify all of the schools and their related mailing zip codes that are under Avetik Atoian's administration.,,"SELECT School, MailZip FROM schools WHERE AdmFName1 = 'Avetik' AND AdmLName1 = 'Atoian'","SELECT School, MailZip FROM schools WHERE AdmFName1 = 'Avetik' AND AdmLName1 = 'Atoian'",1501.631,13.334,858.781,629.368,0.078,0.07,19542,6247,25789
+55,california_schools,moderate,"Of the schools with a mailing state address in California, what is the ratio of the schools located in the county of Colusa against the school located in the county of Humboldt?",Ratio = count(schools in Colusa) / count(schools in Humboldt),SELECT CAST(SUM(CASE WHEN County = 'Colusa' THEN 1 ELSE 0 END) AS REAL) / SUM(CASE WHEN County = 'Humboldt' THEN 1 ELSE 0 END) FROM schools WHERE MailState = 'CA',"SELECT 
+    CAST(SUM(CASE WHEN ""County"" = 'Colusa' THEN 1 ELSE 0 END) AS REAL) / 
+    SUM(CASE WHEN ""County"" = 'Humboldt' THEN 1 ELSE 0 END) AS ratio
+FROM schools
+WHERE ""MailState"" = 'CA'",845.99,14.171,346.564,485.127,0.083,0.044,20001,6608,26609
+56,california_schools,simple,"Of all the schools with a mailing state address in California, how many are active in San Joaquin city?",,SELECT COUNT(CDSCode) FROM schools WHERE City = 'San Joaquin' AND MailState = 'CA' AND StatusType = 'Active',"SELECT COUNT(*) 
+FROM schools 
+WHERE ""MailState"" = 'CA' 
+AND ""StatusType"" = 'Active' 
+AND ""MailCity"" = 'San Joaquin'",1007.74,12.589,484.809,510.211,0.085,0.045,19380,5747,25127
+57,california_schools,simple,What is the phone number and extension number for the school that had the 333rd highest average writing score?,,"SELECT T2.Phone, T2.Ext FROM satscores AS T1 INNER JOIN schools AS T2 ON T1.cds = T2.CDSCode ORDER BY T1.AvgScrWrite DESC LIMIT 332, 1","SELECT s.Phone, s.Ext
+FROM satscores sc
+INNER JOIN schools s ON sc.cds = s.CDSCode
+ORDER BY sc.AvgScrWrite DESC
+LIMIT 1 OFFSET 332",1363.555,10.574,705.018,647.834,0.085,0.044,18986,7091,26077
+58,california_schools,simple,What is the phone number and extension number for the school with the zip code 95203-3704? Indicate the school's name.,,"SELECT Phone, Ext, School FROM schools WHERE Zip = '95203-3704'","SELECT Phone, Ext, School
+FROM schools
+WHERE Zip = '95203-3704'",851.028,20.786,368.046,462.114,0.061,0.02,19174,4954,24128
+59,california_schools,simple,What is the website for the schools under the administrations of Mike Larson and Dante Alvarez?,,SELECT Website FROM schools WHERE (AdmFName1 = 'Mike' AND AdmLName1 = 'Larson') OR (AdmFName1 = 'Dante' AND AdmLName1 = 'Alvarez'),"SELECT Website FROM schools WHERE AdmFName1 = 'Mike' AND AdmLName1 = 'Larson'
+UNION
+SELECT Website FROM schools WHERE AdmFName1 = 'Dante' AND AdmLName1 = 'Alvarez'",1917.591,15.172,1084.784,817.548,0.046,0.041,19329,6580,25909
+60,california_schools,simple,What are the websites for all the partially virtual chartered schools located in San Joaquin?,Virtual = 'P' means partially virtual; Charter schools refers to Charter = 1 in the table schools,SELECT Website FROM schools WHERE County = 'San Joaquin' AND Virtual = 'P' AND Charter = 1,SELECT Website FROM schools WHERE Virtual = 'P' AND Charter = 1 AND County = 'San Joaquin',1523.415,20.665,343.771,1158.91,0.047,0.021,17721,5390,23111
+61,california_schools,simple,How many chartered schools located in the city of Hickman are owned by the Elementary School District?,Elementary School District refers to DOC = 52; Chartered schools refer to Charter = 1 in the table schools,SELECT COUNT(School) FROM schools WHERE DOC = 52 AND Charter = 1 AND City = 'Hickman',"SELECT COUNT(*) 
+FROM schools 
+WHERE ""City"" = 'Hickman' 
+AND ""DOC"" = '52' 
+AND ""Charter"" = 1",1088.011,19.801,463.294,604.832,0.05,0.035,22087,5767,27854
+62,california_schools,challenging,What is the total number of non-chartered schools in the county of Los Angeles with a percent (%) of eligible free meals for grades 1 through 12 that is less than 0.18%?,non-chartered schools refer to schools whose Charter = 0; K-12 means grades 1 through 12; percent of eligible free rate for K-12 = `Free Meal Count (K-12)` * 100 / `Enrollment (K-12)`,SELECT COUNT(T2.School) FROM frpm AS T1 INNER JOIN schools AS T2 ON T1.CDSCode = T2.CDSCode WHERE T2.County = 'Los Angeles' AND T2.Charter = 0 AND CAST(T1.`Free Meal Count (K-12)` AS REAL) * 100 / T1.`Enrollment (K-12)` < 0.18,"SELECT COUNT(*) 
+FROM schools s
+INNER JOIN frpm f ON s.""CDSCode"" = f.""CDSCode""
+WHERE s.""Charter"" = 0 
+AND s.""County"" = 'Los Angeles'
+AND (f.""Free Meal Count (K-12)"" * 100.0 / f.""Enrollment (K-12)"") < 0.18",1494.851,29.53,756.528,708.615,0.092,0.086,17323,8018,25341
+63,california_schools,simple,"In chartered schools with charter number 00D2, what are the names of all the administrators? Include the name of the school and the city to which it belongs","Chartered schools refer to Charter = 1 in the table schools; Full name refers to first name, last name","SELECT AdmFName1, AdmLName1, School, City FROM schools WHERE Charter = 1 AND CharterNum = '00D2'","SELECT AdmFName1, AdmLName1, AdmFName2, AdmLName2, AdmFName3, AdmLName3, School, City 
+FROM schools 
+WHERE Charter = 1 AND CharterNum = '00D2'",3498.357,22.892,1380.169,2095.196,0.079,0.022,21840,7855,29695
+64,california_schools,simple,What is the total number of schools with a mailing city in Hickman belonging to the charter number 00D4?,,SELECT COUNT(*) FROM schools WHERE CharterNum = '00D4' AND MailCity = 'Hickman',"SELECT COUNT(*) 
+FROM schools 
+WHERE `MailCity` = 'Hickman' AND `CharterNum` = '00D4'",1279.538,17.933,465.749,795.764,0.059,0.032,19726,5192,24918
+65,california_schools,moderate,What is the ratio in percentage of Santa Clara County schools that are locally funded compared to all other types of charter school funding?,Ratio in percentage = (count(locally funded schools in Santa Clara) / count(all funding type schools in Santa Clara) * 100%,SELECT CAST(SUM(CASE WHEN FundingType = 'Locally funded' THEN 1 ELSE 0 END) AS REAL) * 100 / SUM(CASE WHEN FundingType != 'Locally funded' THEN 1 ELSE 0 END) FROM schools WHERE County = 'Santa Clara' AND Charter = 1,"SELECT CAST(COUNT(CASE WHEN ""FundingType"" = 'Locally funded' THEN 1 END) AS FLOAT) * 100 / COUNT(*) AS percentage
+FROM ""schools""
+WHERE ""County"" = 'Santa Clara'",1644.166,18.384,942.11,610.842,0.08,72.751,20138,6172,26310
+66,california_schools,simple,"Between 1/1/2000 to 12/31/2005, how many directly funded schools opened in the county of Stanislaus?",Directly funded schools refers to FundingType = 'Directly Funded',"SELECT COUNT(School) FROM schools WHERE strftime('%Y', OpenDate) BETWEEN '2000' AND '2005' AND County = 'Stanislaus' AND FundingType = 'Directly funded'","SELECT COUNT(*) 
+FROM schools 
+WHERE OpenDate BETWEEN '2000-01-01' AND '2005-12-31' 
+AND FundingType = 'Directly funded' 
+AND County = 'Stanislaus'",1396.156,33.634,678.647,683.759,0.08,0.036,14935,6938,21873
+67,california_schools,simple,What is the total amount of Community College District closure in 1989 in the city of San Francisco?,,"SELECT COUNT(School) FROM schools WHERE strftime('%Y', ClosedDate) = '1989' AND City = 'San Francisco' AND DOCType = 'Community College District'","SELECT COUNT(*) 
+FROM schools 
+WHERE DOCType = 'Community College District' 
+AND STRFTIME('%Y', ClosedDate) = '1989' 
+AND City = 'San Francisco'",4859.892,14.77,4116.564,728.455,0.067,0.036,21545,7147,28692
+68,california_schools,moderate,Which county reported the most number of school closure in the 1980s with school wonership code belonging to Youth Authority Facilities (CEA)?,Youth Authority Facilities (CEA) refers to SOC = 11; 1980s = years between 1980 and 1989,"SELECT County FROM schools WHERE strftime('%Y', ClosedDate) BETWEEN '1980' AND '1989' AND StatusType = 'Closed' AND SOC = 11 GROUP BY County ORDER BY COUNT(School) DESC LIMIT 1","SELECT County
+FROM schools
+WHERE SOC = '11' 
+AND ClosedDate BETWEEN '1980-01-01' AND '1989-12-31'
+GROUP BY County
+ORDER BY COUNT(*) DESC
+LIMIT 1",1658.484,24.924,728.961,904.477,0.077,0.045,21119,7034,28153
+69,california_schools,simple,Please provide the National Center for Educational Statistics school district identification number for all schools with a School Ownership Code that are part of the State Special Schools.,State Special Schools means that SOC = 31.,SELECT NCESDist FROM schools WHERE SOC = 31,SELECT NCESDist FROM schools WHERE SOC = '31',1251.035,24.684,571.034,655.243,0.059,0.016,20945,4469,25414
+70,california_schools,simple,How many active and closed District Community Day Schools are there in the county of Alpine?,,SELECT COUNT(School) FROM schools WHERE (StatusType = 'Closed' OR StatusType = 'Active') AND SOC = 69 AND County = 'Alpine',"SELECT COUNT(*) 
+FROM schools 
+WHERE SOCType = 'District Community Day Schools' 
+AND StatusType IN ('Active', 'Closed') 
+AND County = 'Alpine'",1101.482,16.437,476.14,608.808,0.056,0.041,20952,5552,26504
+71,california_schools,simple,What is the district code for the School that does not offer a magnet program in the city of Fresno?,"When magent is equal to 0 in the database, it means ths school doesn't offer a magnet program.",SELECT T1.`District Code` FROM frpm AS T1 INNER JOIN schools AS T2 ON T1.CDSCode = T2.CDSCode WHERE T2.City = 'Fresno' AND T2.Magnet = 0,"SELECT District
+FROM schools
+WHERE City = 'Fresno' AND Magnet = 0",1410.748,17.071,708.908,684.688,0.06,0.021,15612,5436,21048
+72,california_schools,moderate,How many students from the ages of 5 to 17 are enrolled at the State Special School school in Fremont for the 2014-2015 academic year?,State Special School means EdOpsCode = 'SSS',SELECT T1.`Enrollment (Ages 5-17)` FROM frpm AS T1 INNER JOIN schools AS T2 ON T1.CDSCode = T2.CDSCode WHERE T2.EdOpsCode = 'SSS' AND T2.City = 'Fremont' AND T1.`Academic Year` BETWEEN 2014 AND 2015,"SELECT f.""Enrollment (Ages 5-17)""
+FROM frpm f
+INNER JOIN schools s ON f.""CDSCode"" = s.""CDSCode""
+WHERE s.""EdOpsCode"" = 'SSS'
+AND s.""City"" = 'Fremont'
+AND f.""Academic Year"" = '2014-2015'",2727.027,28.683,1295.157,1212.358,190.705,0.124,27577,10115,37692
+73,california_schools,simple,What is the free or reduced price meal count for ages 5 to 17 in the Youth Authority School with a mailing street address of PO Box 1040?,,SELECT T1.`FRPM Count (Ages 5-17)` FROM frpm AS T1 INNER JOIN schools AS T2 ON T1.CDSCode = T2.CDSCode WHERE T2.MailStreet = 'PO Box 1040' AND T2.SOCType = 'Youth Authority Facilities',"SELECT frpm.""FRPM Count (Ages 5-17)""
+FROM schools
+INNER JOIN frpm ON schools.CDSCode = frpm.CDSCode
+WHERE schools.EdOpsName = 'Youth Authority School'
+AND schools.MailStreet = 'PO Box 1040'",972.604,21.006,324.623,548.837,78.102,0.036,23161,7138,30299
+74,california_schools,moderate,What is the lowest grade for the District Special Education Consortia School with National Center for Educational Statistics school district identification number of 0613360?,District Special Education Consortia School refers to EdOpsCode = 'SPECON'.,SELECT MIN(T1.`Low Grade`) FROM frpm AS T1 INNER JOIN schools AS T2 ON T1.CDSCode = T2.CDSCode WHERE T2.NCESDist = '0613360' AND T2.EdOpsCode = 'SPECON',"SELECT GSoffered
+FROM schools
+WHERE EdOpsCode = 'SPECON' AND NCESDist = '0613360'",1278.69,21.235,547.461,667.357,42.626,0.011,20054,6096,26150
+75,california_schools,simple,What is the educational level name for the schools with Breakfast Provision 2 in county code 37? Indicate the name of the school.,,"SELECT T2.EILName, T2.School FROM frpm AS T1 INNER JOIN schools AS T2 ON T1.CDSCode = T2.CDSCode WHERE T1.`NSLP Provision Status` = 'Breakfast Provision 2' AND T1.`County Code` = 37","SELECT schools.EILName, schools.School
+FROM frpm 
+JOIN schools ON frpm.CDSCode = schools.CDSCode
+WHERE frpm.""NSLP Provision Status"" = 'Breakfast Provision 2' 
+AND frpm.""County Code"" = '37'",1534.394,15.604,807.647,681.694,29.431,0.017,20091,6963,27054
+76,california_schools,moderate,What is the city location of the high school level school with Lunch Provision 2 whose lowest grade is 9 and the highest grade is 12 in the county of Merced?,High school can be represented as EILCode = 'HS',SELECT T2.City FROM frpm AS T1 INNER JOIN schools AS T2 ON T1.CDSCode = T2.CDSCode WHERE T1.`NSLP Provision Status` = 'Lunch Provision 2' AND T2.County = 'Merced' AND T1.`Low Grade` = 9 AND T1.`High Grade` = 12 AND T2.EILCode = 'HS',"SELECT s.City
+FROM schools s
+INNER JOIN frpm f ON s.CDSCode = f.CDSCode
+WHERE s.EILCode = 'HS'
+AND f.`NSLP Provision Status` = 'Lunch Provision 2'
+AND f.`Low Grade` = '9'
+AND f.`High Grade` = '12'
+AND s.County = 'Merced'",1523.987,20.765,607.817,729.077,166.277,0.051,26412,8662,35074
+77,california_schools,moderate,Which schools served a grade span of Kindergarten to 9th grade in the county of Los Angeles and what is its Percent (%) Eligible FRPM (Ages 5-17)?,Percent (%) Eligible FRPM (Ages 5-17) can be acquired by `FRPM Count (Ages 5-17)` / `Enrollment (Ages 5-17)` * 100,"SELECT T2.School, T1.`FRPM Count (Ages 5-17)` * 100 / T1.`Enrollment (Ages 5-17)` FROM frpm AS T1 INNER JOIN schools AS T2 ON T1.CDSCode = T2.CDSCode WHERE T2.County = 'Los Angeles' AND T2.GSserved = 'K-9'","SELECT s.`School`, (f.`FRPM Count (Ages 5-17)` / f.`Enrollment (Ages 5-17)`) * 100 AS `Percent (%) Eligible FRPM (Ages 5-17)`
+FROM schools s
+INNER JOIN frpm f ON s.`CDSCode` = f.`CDSCode`
+WHERE s.`County` = 'Los Angeles' AND s.`GSserved` = 'K-9'",7555.73,28.199,2874.761,1161.499,3491.224,0.047,23950,9356,33306
+78,california_schools,simple,What is the most common type of grade span served in the city of Adelanto?,,SELECT GSserved FROM schools WHERE City = 'Adelanto' GROUP BY GSserved ORDER BY COUNT(GSserved) DESC LIMIT 1,"SELECT GSserved
+FROM schools
+WHERE City = 'Adelanto'
+GROUP BY GSserved
+ORDER BY COUNT(*) DESC
+LIMIT 1",1281.636,12.9,576.922,636.775,55.016,0.022,18734,5071,23805
+79,california_schools,moderate,"Between San Diego and Santa Barbara, which county offers the most number of schools that does not offer physical building? Indicate the amount.",'Does not offer physical building' means Virtual = F in the database.,"SELECT County, COUNT(Virtual) FROM schools WHERE (County = 'San Diego' OR County = 'Santa Barbara') AND Virtual = 'F' GROUP BY County ORDER BY COUNT(Virtual) DESC LIMIT 1","SELECT County, COUNT(*) as school_count
+FROM schools
+WHERE County IN ('San Diego', 'Santa Barbara') 
+AND Virtual = 'F'
+GROUP BY County
+ORDER BY school_count DESC
+LIMIT 1",1321.874,19.946,548.743,698.158,55.01,0.016,21327,6056,27383
+80,california_schools,simple,What is the school type of the school with the highest latitude? Indicate the name of the school as well as the latitude coordinates.,,"SELECT T1.`School Type`, T1.`School Name`, T2.Latitude FROM frpm AS T1 INNER JOIN schools AS T2 ON T1.CDSCode = T2.CDSCode ORDER BY T2.Latitude DESC LIMIT 1","SELECT SOCType, School, Latitude
+FROM schools
+ORDER BY Latitude DESC
+LIMIT 1;",1164.675,12.301,525.777,598.225,28.34,0.032,19597,4793,24390
+81,california_schools,moderate,In which city can you find the school in the state of California with the lowest latitude coordinates and what is its lowest grade? Indicate the school name.,State of California refers to state = 'CA',"SELECT T2.City, T1.`Low Grade`, T1.`School Name` FROM frpm AS T1 INNER JOIN schools AS T2 ON T1.CDSCode = T2.CDSCode WHERE T2.State = 'CA' ORDER BY T2.Latitude ASC LIMIT 1","SELECT City, GSoffered, School FROM schools WHERE State = 'CA' AND Latitude IS NOT NULL ORDER BY Latitude ASC LIMIT 1",1360.267,18.231,520.235,631.404,190.339,0.057,22755,6432,29187
+82,california_schools,simple,What is the grade span offered in the school with the highest longitude?,the highest longitude refers to the school with the maximum absolute longitude value.,SELECT GSoffered FROM schools ORDER BY ABS(longitude) DESC LIMIT 1,"SELECT GSoffered 
+FROM schools 
+ORDER BY ABS(Longitude) DESC 
+LIMIT 1",957.967,12.09,362.675,525.575,57.585,0.041,18916,5079,23995
+83,california_schools,challenging,"Of the schools that offers a magnet program serving a grade span of Kindergarten to 8th grade, how many offers Multiple Provision Types? List the number of cities that offers a Kindergarten to 8th grade span and indicate how many schools are there serving such grade span for each city.",Kindergarten to 8th grade refers to K-8; 'Offers a magnet program' means Magnet = 1; Multiple Provision Types refers to `NSLP Provision Status` = 'Multiple Provision Types',"SELECT T2.City, COUNT(T2.CDSCode) FROM frpm AS T1 INNER JOIN schools AS T2 ON T1.CDSCode = T2.CDSCode WHERE T2.Magnet = 1 AND T2.GSoffered = 'K-8' AND T1.`NSLP Provision Status` = 'Multiple Provision Types' GROUP BY T2.City","SELECT 
+    COUNT(*) AS magnet_k8_multiple_provision_count
+FROM schools s
+JOIN frpm f ON s.CDSCode = f.CDSCode
+WHERE 
+    s.Magnet = 1
+    AND 
+    s.GSserved = 'K-8'
+    AND 
+    f.`NSLP Provision Status` = 'Multiple Provision Types';",7640.699,25.009,3800.697,3110.021,632.28,72.692,18931,10515,29446
+84,california_schools,simple,What are the two most common first names among the school administrators? Indicate the district to which they administer.,,"SELECT DISTINCT T1.AdmFName1, T1.District FROM schools AS T1 INNER JOIN ( SELECT admfname1 FROM schools GROUP BY admfname1 ORDER BY COUNT(admfname1) DESC LIMIT 2 ) AS T2 ON T1.AdmFName1 = T2.admfname1","SELECT AdmFName1, District
+FROM schools
+WHERE AdmFName1 IS NOT NULL
+GROUP BY AdmFName1, District
+ORDER BY COUNT(*) DESC
+LIMIT 2",28253.423,12.101,14001.123,14087.342,80.188,72.669,13760,5684,19444
+85,california_schools,moderate,What is the Percent (%) Eligible Free (K-12) in the school administered by an administrator whose first name is Alusine. List the district code of the school.,Percent (%) Eligible Free (K-12) = `Free Meal Count (K-12)` / `Enrollment (K-12)` * 100%,"SELECT T1.`Free Meal Count (K-12)` * 100 / T1.`Enrollment (K-12)`, T1.`District Code` FROM frpm AS T1 INNER JOIN schools AS T2 ON T1.CDSCode = T2.CDSCode WHERE T2.AdmFName1 = 'Alusine'","SELECT f.`Percent (%) Eligible Free (K-12)`, f.`District Code`
+FROM schools s
+INNER JOIN frpm f ON s.`CDSCode` = f.`CDSCode`
+WHERE s.`AdmFName1` = 'Alusine'",1586.196,25.935,584.949,834.683,140.571,0.057,17665,7665,25330
+86,california_schools,simple,"What is the administrator's last name that oversees the school with Charter number 40? Indicate the district, the county where the school is situated, and the name of the school.",,"SELECT AdmLName1, District, County, School FROM schools WHERE CharterNum = '0040'","SELECT AdmLName1, District, County, School
+FROM schools
+WHERE CharterNum = '0040'",1851.98,19.908,607.558,1039.171,185.328,0.014,20206,6331,26537
+87,california_schools,challenging,"What are the valid e-mail addresses of the administrator of the school located in the San Bernardino county, City of San Bernardino City Unified that opened between 1/1/2009 to 12/31/2010 whose school types are public Intermediate/Middle Schools and Unified Schools?",Intermediate/Middle Schools refers to SOC = 62; Unified School refers to DOC = 54; years between 2009 and 2010 can refer to 'between 1/1/2009 to 12/31/2010',"SELECT T2.AdmEmail1, T2.AdmEmail2 FROM frpm AS T1 INNER JOIN schools AS T2 ON T1.CDSCode = T2.CDSCode WHERE T2.County = 'San Bernardino' AND T2.City = 'San Bernardino' AND T2.DOC = 54 AND strftime('%Y', T2.OpenDate) BETWEEN '2009' AND '2010' AND T2.SOC = 62","SELECT AdmEmail1, AdmEmail2, AdmEmail3
+FROM schools
+WHERE County = 'San Bernardino'
+AND District = 'San Bernardino City Unified'
+AND OpenDate BETWEEN '2009-01-01' AND '2010-12-31'
+AND SOC = '62'
+AND DOC = '54'",3639.258,26.17,1651.356,1684.733,276.935,0.064,22724,11280,34004
+88,california_schools,simple,What is the administrator's email address for the school with the highest number of test takers who received SAT scores of at least 1500?Provide the name of the school.,,"SELECT T2.AdmEmail1, T2.School FROM satscores AS T1 INNER JOIN schools AS T2 ON T1.cds = T2.CDSCode ORDER BY T1.NumGE1500 DESC LIMIT 1","SELECT s.AdmEmail1, s.School 
+FROM satscores sc 
+JOIN schools s ON sc.cds = s.CDSCode 
+WHERE sc.NumGE1500 IS NOT NULL 
+ORDER BY sc.NumGE1500 DESC 
+LIMIT 1;",2572.368,19.044,489.152,2008.581,55.582,0.008,20868,8655,29523
+89,financial,moderate,How many accounts who choose issuance after transaction are staying in East Bohemia region?,A3 contains the data of region; 'POPLATEK PO OBRATU' represents for 'issuance after transaction'.,SELECT COUNT(T2.account_id) FROM district AS T1 INNER JOIN account AS T2 ON T1.district_id = T2.district_id WHERE T1.A3 = 'east Bohemia' AND T2.frequency = 'POPLATEK PO OBRATU',"SELECT COUNT(*) 
+FROM account 
+INNER JOIN district ON account.district_id = district.district_id
+WHERE account.frequency = 'POPLATEK PO OBRATU' 
+AND district.A3 = 'east Bohemia'",2115.16,19.871,485.169,1572.341,37.775,0.003,14173,5872,20045
+90,financial,simple,How many accounts who have region in Prague are eligible for loans?,A3 contains the data of region,SELECT COUNT(T1.account_id) FROM account AS T1 INNER JOIN loan AS T2 ON T1.account_id = T2.account_id INNER JOIN district AS T3 ON T1.district_id = T3.district_id WHERE T3.A3 = 'Prague',"SELECT COUNT(DISTINCT account.account_id) 
+FROM account 
+JOIN district ON account.district_id = district.district_id 
+JOIN loan ON account.account_id = loan.account_id 
+WHERE district.A3 = 'Prague'",1894.992,12.73,622.57,1259.666,0.018,0.007,14065,6371,20436
+91,financial,simple,"The average unemployment ratio of 1995 and 1996, which one has higher percentage?",A12 refers to unemploymant rate 1995; A13 refers to unemploymant rate 1996,"SELECT DISTINCT IIF(AVG(A13) > AVG(A12), '1996', '1995') FROM district","SELECT 
+    AVG(A12) AS avg_unemployment_1995,
+    AVG(A13) AS avg_unemployment_1996,
+    CASE 
+        WHEN AVG(A12) > AVG(A13) THEN '1995'
+        WHEN AVG(A13) > AVG(A12) THEN '1996'
+        ELSE 'Equal'
+    END AS higher_percentage_year
+FROM district",2030.077,16.721,442.296,1498.525,0.019,72.517,14573,7180,21753
+92,financial,simple,List out the no. of districts that have female average salary is more than 6000 but less than 10000?,A11 refers to average salary; Female mapps to gender = 'F',SELECT COUNT(DISTINCT T2.district_id)  FROM client AS T1 INNER JOIN district AS T2 ON T1.district_id = T2.district_id WHERE T1.gender = 'F' AND T2.A11 BETWEEN 6000 AND 10000,"SELECT COUNT(*) 
+FROM (
+    SELECT c.district_id
+    FROM client c
+    INNER JOIN district d ON c.district_id = d.district_id
+    WHERE c.gender = 'F'
+    GROUP BY c.district_id
+    HAVING AVG(d.A11) > 6000 AND AVG(d.A11) < 10000
+) AS qualified_districts",2507.162,17.111,1005.246,1484.746,0.028,0.031,14186,7481,21667
+93,financial,moderate,How many male customers who are living in North Bohemia have average salary greater than 8000?,Male means that gender = 'M'; A3 refers to region; A11 pertains to average salary.,SELECT COUNT(T1.client_id) FROM client AS T1 INNER JOIN district AS T2 ON T1.district_id = T2.district_id WHERE T1.gender = 'M' AND T2.A3 = 'north Bohemia' AND T2.A11 > 8000,"SELECT COUNT(*) 
+FROM client c 
+INNER JOIN district d ON c.district_id = d.district_id 
+WHERE c.gender = 'M' 
+AND d.A3 = 'north Bohemia' 
+AND d.A11 > 8000",1215.214,24.975,395.922,794.273,0.031,0.014,14268,6593,20861
+94,financial,challenging,"List out the account numbers of female clients who are oldest and has lowest average salary, calculate the gap between this lowest average salary with the highest average salary?","Female means gender = 'F'; A11 refers to average salary; Gap = highest average salary - lowest average salary; If the person A's birthdate > B's birthdate, it means that person B is order than person A.","SELECT T1.account_id , ( SELECT MAX(A11) - MIN(A11) FROM district ) FROM account AS T1 INNER JOIN district AS T2 ON T1.district_id = T2.district_id INNER JOIN disp AS T3 ON T1.account_id = T3.account_id INNER JOIN client AS T4 ON T3.client_id = T4.client_id WHERE T2.district_id = ( SELECT district_id FROM client WHERE gender = 'F' ORDER BY birth_date ASC LIMIT 1 ) ORDER BY T2.A11 DESC LIMIT 1","SELECT 
+    a.account_id,
+    (SELECT MAX(d.A11) FROM district d) - (SELECT MIN(d.A11) FROM district d) AS salary_gap
+FROM 
+    client c
+    JOIN disp d ON c.client_id = d.client_id
+    JOIN account a ON d.account_id = a.account_id
+WHERE 
+    c.gender = 'F'
+    AND c.birth_date = (
+        SELECT birth_date 
+        FROM client 
+        WHERE gender = 'F' 
+        ORDER BY birth_date ASC 
+        LIMIT 1
+    );",16038.86,25.308,4096.619,11335.984,580.921,0.028,40112,21018,61130
+95,financial,moderate,List out the account numbers of clients who are youngest and have highest average salary?,"If the person A's birthdate < B's birthdate, it means that person B is younger than person A; A11 refers to average salary","SELECT T1.account_id  FROM account AS T1 INNER JOIN disp AS T2 ON T1.account_id = T2.account_id INNER JOIN client AS T3 ON T2.client_id = T3.client_id INNER JOIN district AS T4 on T4.district_id = T1.district_id WHERE T2.client_id = ( SELECT client_id FROM client ORDER BY birth_date DESC LIMIT 1) GROUP BY T4.A11, T1.account_id","SELECT 
+    a.account_id
+FROM 
+    account AS a
+    JOIN district AS d ON a.district_id = d.district_id
+    JOIN disp AS dis ON a.account_id = dis.account_id
+    JOIN client AS c ON dis.client_id = c.client_id
+ORDER BY 
+    c.birth_date DESC,
+    d.A11 DESC
+LIMIT 1;",4933.932,20.618,1396.772,2127.986,1388.534,0.023,30617,18363,48980
+96,financial,simple,How many customers who choose statement of weekly issuance are Owner?,'POPLATEK TYDNE' stands for weekly issuance,SELECT COUNT(T1.account_id) FROM account AS T1 INNER JOIN disp AS T2 ON T1.account_id = T2.account_id WHERE T2.type = 'OWNER' AND T1.frequency = 'POPLATEK TYDNE',"SELECT COUNT(DISTINCT c.client_id)
+FROM account a
+INNER JOIN disp d ON a.account_id = d.account_id
+INNER JOIN client c ON d.client_id = c.client_id
+WHERE a.frequency = 'POPLATEK TYDNE' 
+AND d.type = 'OWNER'",2209.04,19.837,504.773,1116.692,567.724,0.015,14386,6371,20757
+97,financial,simple,List out the id number of client who choose statement of issuance after transaction are Disponent?,'POPLATEK PO OBRATU' stands for issuance after transaction,SELECT T2.client_id FROM account AS T1 INNER JOIN disp AS T2 ON T1.account_id = T2.account_id WHERE T1.frequency = 'POPLATEK PO OBRATU' AND T2.type = 'DISPONENT',"SELECT d.client_id
+FROM disp AS d
+INNER JOIN account AS a ON d.account_id = a.account_id
+WHERE a.frequency = 'POPLATEK PO OBRATU' AND d.type = 'DISPONENT'",2240.024,19.891,481.285,1206.976,531.858,0.013,14440,6524,20964
+98,financial,moderate,"Among the accounts who have approved loan date in 1997, list out the accounts that have the lowest approved amount and choose weekly issuance statement.",'POPLATEK TYDNE' stands for weekly issuance,"SELECT T2.account_id FROM loan AS T1 INNER JOIN account AS T2 ON T1.account_id = T2.account_id WHERE STRFTIME('%Y', T1.date) = '1997' AND T2.frequency = 'POPLATEK TYDNE' ORDER BY T1.amount LIMIT 1","SELECT DISTINCT l.account_id
+FROM loan l
+JOIN account a ON l.account_id = a.account_id
+WHERE STRFTIME('%Y', l.date) = '1997'
+AND a.frequency = 'POPLATEK TYDNE'
+ORDER BY l.amount ASC
+LIMIT 1",4384.696,21.41,1481.132,1725.773,1156.363,0.018,26339,15513,41852
+99,financial,moderate,"Among the accounts who have loan validity more than 12 months, list out the accounts that have the highest approved amount and have account opening date in 1993.",Loan validity more than 12 months refers to duration > 12,"SELECT T1.account_id FROM loan AS T1 INNER JOIN account AS T2 ON T1.account_id = T2.account_id WHERE STRFTIME('%Y', T2.date) = '1993' AND T1.duration > 12 ORDER BY T1.amount DESC LIMIT 1","SELECT l.account_id
+FROM loan l
+INNER JOIN account a ON l.account_id = a.account_id
+WHERE l.duration > 12 
+AND STRFTIME('%Y', a.date) = '1993'
+AND l.amount = (
+    SELECT l2.amount
+    FROM loan l2
+    INNER JOIN account a2 ON l2.account_id = a2.account_id
+    WHERE l2.duration > 12 
+    AND STRFTIME('%Y', a2.date) = '1993'
+    ORDER BY l2.amount DESC
+    LIMIT 1
+)",5174.234,19.822,575.91,3022.725,1555.77,0.008,20396,12093,32489
+100,financial,moderate,"Among the account opened, how many female customers who were born before 1950 and stayed in Sokolov?",Customers refer to clients; Female refers to gender = 'F'; Names of districts appear in column A2,"SELECT COUNT(T2.client_id) FROM district AS T1 INNER JOIN client AS T2 ON T1.district_id = T2.district_id WHERE T2.gender = 'F' AND STRFTIME('%Y', T2.birth_date) < '1950' AND T1.A2 = 'Sokolov'","SELECT COUNT(*) 
+FROM client 
+JOIN district ON client.district_id = district.district_id 
+WHERE client.gender = 'F' 
+AND client.birth_date < '1950-01-01' 
+AND district.A2 = 'Sokolov'",2897.8,22.927,652.309,1455.555,767.001,0.008,14217,6607,20824
+101,financial,simple,List out the accounts who have the earliest trading date in 1995 ?,,"SELECT account_id FROM trans WHERE STRFTIME('%Y', date) = '1995' ORDER BY date ASC LIMIT 1","SELECT DISTINCT account_id 
+FROM trans 
+WHERE date = (
+    SELECT date 
+    FROM trans 
+    WHERE STRFTIME('%Y', date) = '1995' 
+    ORDER BY date ASC 
+    LIMIT 1
+)",4333.776,12.757,657.588,2193.69,1464.519,5.223,21184,12262,33446
+102,financial,simple,State different accounts who have account opening date before 1997 and own an amount of money greater than 3000USD,,"SELECT DISTINCT T2.account_id FROM trans AS T1 INNER JOIN account AS T2 ON T1.account_id = T2.account_id WHERE STRFTIME('%Y', T2.date) < '1997' AND T1.amount > 3000","SELECT DISTINCT a.account_id
+FROM account a
+INNER JOIN trans t ON a.account_id = t.account_id
+WHERE a.date < '1997-01-01' AND t.balance > 3000",4174.272,16.465,608.997,2672.335,873.601,2.875,14526,6929,21455
+103,financial,simple,"Which client issued his/her card in 1994/3/3, give his/her client id.",,SELECT T2.client_id FROM client AS T1 INNER JOIN disp AS T2 ON T1.client_id = T2.client_id INNER JOIN card AS T3 ON T2.disp_id = T3.disp_id WHERE T3.issued = '1994-03-03',"SELECT d.client_id
+FROM card c
+JOIN disp d ON c.disp_id = d.disp_id
+WHERE c.issued = '1994-03-03'",3009.519,12.556,405.924,1717.448,873.588,0.004,14381,7222,21603
+104,financial,simple,"The transaction of 840 USD happened in 1998/10/14, when was this account opened?",,SELECT T1.date FROM account AS T1 INNER JOIN trans AS T2 ON T1.account_id = T2.account_id WHERE T2.amount = 840 AND T2.date = '1998-10-14',"SELECT a.date
+FROM trans t
+INNER JOIN account a ON t.account_id = a.account_id
+WHERE t.amount = 840 AND t.date = '1998-10-14'",2287.308,15.78,463.237,1603.33,204.627,0.334,14548,5725,20273
+105,financial,simple,"There was a loan approved in 1994/8/25, where was that account opened, give the district Id of the branch.",,SELECT T1.district_id FROM account AS T1 INNER JOIN loan AS T2 ON T1.account_id = T2.account_id WHERE T2.date = '1994-08-25',"SELECT a.district_id
+FROM loan l
+INNER JOIN account a ON l.account_id = a.account_id
+WHERE l.date = '1994-08-25'",2370.174,16.464,661.014,1488.082,204.611,0.002,14516,6692,21208
+106,financial,simple,What is the biggest amount of transaction that the client whose card was opened in 1996/10/21 made?,,SELECT T4.amount FROM card AS T1 JOIN disp AS T2 ON T1.disp_id = T2.disp_id JOIN account AS T3 on T2.account_id = T3.account_id JOIN trans AS T4 on T3.account_id = T4.account_id WHERE T1.issued = '1996-10-21' ORDER BY T4.amount DESC LIMIT 1,"SELECT MAX(t.amount)
+FROM card c
+JOIN disp d ON c.disp_id = d.disp_id
+JOIN account a ON d.account_id = a.account_id
+JOIN trans t ON a.account_id = t.account_id
+WHERE c.issued = '1996-10-21'",5388.463,14.373,4659.282,637.926,71.683,5.198,15263,7671,22934
+107,financial,simple,What is the gender of the oldest client who opened his/her account in the highest average salary branch?,Earlier birthdate refers to older age; A11 refers to average salary,"SELECT T2.gender FROM district AS T1 INNER JOIN client AS T2 ON T1.district_id = T2.district_id ORDER BY T1.A11 DESC, T2.birth_date ASC LIMIT 1","SELECT c.gender 
+FROM client c
+INNER JOIN disp d ON c.client_id = d.client_id
+INNER JOIN account a ON d.account_id = a.account_id
+WHERE a.district_id = (
+    SELECT district_id 
+    FROM district 
+    ORDER BY A11 DESC 
+    LIMIT 1
+)
+ORDER BY c.birth_date ASC 
+LIMIT 1",6903.17,14.676,1412.045,4831.811,584.769,59.87,26849,13147,39996
+108,financial,simple,"For the client who applied the biggest loan, what was his/her first amount of transaction after opened the account?",,"SELECT T3.amount FROM loan AS T1 INNER JOIN account AS T2 ON T1.account_id = T2.account_id INNER JOIN trans AS T3 ON T2.account_id = T3.account_id ORDER BY T1.amount DESC, T3.date ASC LIMIT 1","SELECT t.amount
+FROM loan l
+JOIN disp d ON l.account_id = d.account_id
+JOIN account a ON l.account_id = a.account_id
+JOIN trans t ON l.account_id = t.account_id
+WHERE d.client_id = (
+    SELECT d2.client_id
+    FROM loan l2
+    JOIN disp d2 ON l2.account_id = d2.account_id
+    ORDER BY l2.amount DESC
+    LIMIT 1
+)
+AND t.date >= a.date
+ORDER BY t.date ASC
+LIMIT 1",5550.17,10.117,2704.275,1768.117,1007.985,59.676,31938,12433,44371
+109,financial,simple,How many clients opened their accounts in Jesenik branch were women?,A2 has region names; Woman and female share the same meaning; female refers to gender = 'F',SELECT COUNT(T1.client_id) FROM client AS T1 INNER JOIN district AS T2 ON T1.district_id = T2.district_id WHERE T1.gender = 'F' AND T2.A2 = 'Jesenik',"SELECT COUNT(DISTINCT c.client_id) 
+FROM client c 
+JOIN district d ON c.district_id = d.district_id 
+WHERE c.gender = 'F' AND d.A2 = 'Jesenik'",2469.223,15.37,782.767,1287.249,383.812,0.025,14972,7318,22290
+110,financial,simple,What is the disposition id of the client who made 5100 USD transaction in 1998/9/2?,,SELECT T1.disp_id FROM disp AS T1 INNER JOIN account AS T2 ON T1.account_id = T2.account_id INNER JOIN trans AS T3 ON T2.account_id = T3.account_id WHERE T3.date='1997-08-20' AND T3.amount = 5100,"SELECT d.disp_id
+FROM trans t
+INNER JOIN disp d ON t.account_id = d.account_id
+WHERE t.amount = 5100 
+AND STRFTIME('%Y-%m-%d', t.date) = '1998-09-02'",2856.822,18.058,1174.827,1278.479,384.492,0.966,15137,6942,22079
+111,financial,simple,How many accounts were opened in Litomerice in 1996?,A2 refers to district name; Litomerice is one of district names.,"SELECT COUNT(T2.account_id) FROM district AS T1 INNER JOIN account AS T2 ON T1.district_id = T2.district_id WHERE STRFTIME('%Y', T2.date) = '1996' AND T1.A2 = 'Litomerice'","SELECT COUNT(*) 
+FROM account 
+JOIN district ON account.district_id = district.district_id 
+WHERE district.A2 = 'Litomerice' AND STRFTIME('%Y', account.date) = '1996'",2538.981,16.777,862.588,1280.416,379.173,0.026,14090,7480,21570
+112,financial,simple,"For the female client who was born in 1976/1/29, which district did she opened her account?",Female refers to gender = 'F'; A2 refers to district names,SELECT T1.A2 FROM district AS T1 INNER JOIN client AS T2 ON T1.district_id = T2.district_id WHERE T2.birth_date = '1976-01-29' AND T2.gender = 'F',"SELECT d.""A2""
+FROM ""client"" c
+INNER JOIN ""disp"" dis ON c.""client_id"" = dis.""client_id""
+INNER JOIN ""account"" a ON dis.""account_id"" = a.""account_id""
+INNER JOIN ""district"" d ON a.""district_id"" = d.""district_id""
+WHERE c.""gender"" = 'F' 
+AND c.""birth_date"" = '1976-01-29'",2100.438,21.596,550.67,1452.661,75.492,0.017,15487,7755,23242
+113,financial,simple,"For the client who applied 98832 USD loan in 1996/1/3, when was his/her birthday?",,SELECT T4.birth_date FROM loan AS T1 INNER JOIN account AS T2 ON T1.account_id = T2.account_id INNER JOIN disp AS T3 ON T2.account_id = T3.account_id INNER JOIN client AS T4 ON T3.client_id = T4.client_id WHERE T1.date = '1996-01-03' AND T1.amount = 98832,"SELECT c.birth_date
+FROM loan l
+INNER JOIN disp d ON l.account_id = d.account_id
+INNER JOIN client c ON d.client_id = c.client_id
+WHERE l.amount = 98832 AND l.date = '1996-01-03'",1184.404,21.574,370.428,791.664,0.723,0.015,15242,6725,21967
+114,financial,simple,"For the first client who opened his/her account in Prague, what is his/her account ID?",A3 stands for region names,SELECT T1.account_id FROM account AS T1 INNER JOIN district AS T2 ON T1.district_id = T2.district_id WHERE T2.A3 = 'Prague' ORDER BY T1.date ASC LIMIT 1,"SELECT account.account_id 
+FROM account 
+JOIN district ON account.district_id = district.district_id 
+WHERE district.A3 = 'Prague' 
+ORDER BY account.date ASC 
+LIMIT 1",2408.537,20.324,1147.518,1026.921,147.819,65.955,19794,7659,27453
+115,financial,challenging,"For the branch which located in the south Bohemia with biggest number of inhabitants, what is the percentage of the male clients?","Percentage of the male clients = DIVIDE(COUNT(male clients), COUNT(clients)) * 100; Male refers to gender = 'M', A3 is the region name. A4 contains the information about inhabitants.",SELECT CAST(SUM(T1.gender = 'M') AS REAL) * 100 / COUNT(T1.client_id) FROM client AS T1 INNER JOIN district AS T2 ON T1.district_id = T2.district_id WHERE T2.A3 = 'south Bohemia' GROUP BY T2.A4 ORDER BY T2.A4 DESC LIMIT 1,"SELECT 
+    CAST(COUNT(CASE WHEN c.gender = 'M' THEN 1 END) AS FLOAT) * 100 / COUNT(*) AS percentage_male_clients
+FROM district d
+INNER JOIN client c ON d.district_id = c.district_id
+WHERE d.district_id = (
+    SELECT district_id 
+    FROM district 
+    WHERE A3 = 'south Bohemia' 
+    ORDER BY CAST(A4 AS INTEGER) DESC 
+    LIMIT 1
+)",1244.838,28.562,390.918,766.725,58.624,0.009,15570,8169,23739
+116,financial,challenging,"For the client whose loan was approved first in 1993/7/5, what is the increase rate of his/her account balance from 1993/3/22 to 1998/12/27?",Increase rate of his/her account balance = [(balance of date A - balance of date B) / balance of Date B] * 100%,"SELECT CAST((SUM(IIF(T3.date = '1998-12-27', T3.balance, 0)) - SUM(IIF(T3.date = '1993-03-22', T3.balance, 0))) AS REAL) * 100 / SUM(IIF(T3.date = '1993-03-22', T3.balance, 0)) FROM loan AS T1 INNER JOIN account AS T2 ON T1.account_id = T2.account_id INNER JOIN trans AS T3 ON T3.account_id = T2.account_id WHERE T1.date = '1993-07-05'","SELECT 
+    CAST((MAX(CASE WHEN t.date = '1998-12-27' THEN t.balance ELSE 0 END) - 
+          MAX(CASE WHEN t.date = '1993-03-22' THEN t.balance ELSE 0 END)) AS REAL) * 100.0 / 
+    MAX(CASE WHEN t.date = '1993-03-22' THEN t.balance ELSE 1 END) AS increase_rate
+FROM loan l
+JOIN disp d ON l.account_id = d.account_id
+JOIN trans t ON d.account_id = t.account_id
+WHERE l.date = '1993-07-05'
+AND t.date IN ('1993-03-22', '1998-12-27')",27309.34,31.982,12782.133,14434.015,59.775,1.434,14959,7990,22949
+117,financial,moderate,What is the percentage of loan amount that has been fully paid with no issue.,"Loan paid with no issue means contract finished, no problems; status = 'A' means contract finished, no problems; Percentage of accounts by condition = [(total(amount) & condition) / (total amount)] * 100%",SELECT (CAST(SUM(CASE WHEN status = 'A' THEN amount ELSE 0 END) AS REAL) * 100) / SUM(amount) FROM loan,"SELECT CAST(SUM(CASE WHEN status = 'A' THEN amount ELSE 0 END) AS REAL) * 100 / SUM(amount) AS percentage
+FROM loan",1478.451,21.482,501.209,895.974,59.769,0.017,14541,5546,20087
+118,financial,moderate,"For loan amount less than USD100,000, what is the percentage of accounts that is still running with no issue.","Status = 'C' stands for running contract, ok so far; Percentage of accounts by condition = [(total(amount) & condition) / (total amount)] * 100.",SELECT CAST(SUM(status = 'C') AS REAL) * 100 / COUNT(account_id) FROM loan WHERE amount < 100000,"SELECT 
+    CAST(SUM(CASE WHEN l.status = 'C' THEN l.amount ELSE 0 END) AS FLOAT) * 100.0 / SUM(l.amount) AS percentage
+FROM loan l
+WHERE l.amount < 100000",1797.209,24.545,567.773,1203.702,1.172,0.017,14845,7408,22253
+119,financial,moderate,"For accounts in 1993 with statement issued after transaction, list the account ID, district name and district region.",Records about district names could be found in A2; A3 contains the information about regions. 'POPLATEK PO OBRATU' stands for issuance after transaction,"SELECT T1.account_id, T2.A2, T2.A3 FROM account AS T1 INNER JOIN district AS T2 ON T1.district_id = T2.district_id WHERE T1.frequency = 'POPLATEK PO OBRATU' AND STRFTIME('%Y', T1.date)= '1993'","SELECT a.account_id, d.A2 AS district_name, d.A3 AS district_region
+FROM account a
+INNER JOIN district d ON a.district_id = d.district_id
+WHERE STRFTIME('%Y', a.date) = '1993' 
+AND a.frequency = 'POPLATEK PO OBRATU'",1833.948,29.037,531.519,1137.223,136.087,0.082,15919,7851,23770
+120,financial,moderate,"From Year 1995 to 2000, who are the accounts holders from 'east Bohemia'. State the account ID the frequency of statement issuance.",Accounts holder refers to the person who own this account.,"SELECT T1.account_id, T1.frequency FROM account AS T1 INNER JOIN district AS T2 ON T1.district_id = T2.district_id WHERE T2.A3 = 'east Bohemia' AND STRFTIME('%Y', T1.date) BETWEEN '1995' AND '2000'","SELECT account.account_id, account.frequency
+FROM account
+JOIN district ON account.district_id = district.district_id
+JOIN disp ON account.account_id = disp.account_id
+WHERE district.A3 = 'east Bohemia'
+AND STRFTIME('%Y', account.date) BETWEEN '1995' AND '2000'
+AND disp.type = 'OWNER'",7607.346,21.397,5110.733,1650.893,824.117,0.206,18880,9827,28707
+121,financial,simple,List account ID and account opening date for accounts from 'Prachatice'.,A2 refers to the names of districts.,"SELECT T1.account_id, T1.date FROM account AS T1 INNER JOIN district AS T2 ON T1.district_id = T2.district_id WHERE T2.A2 = 'Prachatice'","SELECT a.account_id, a.date
+FROM account a
+INNER JOIN district d ON a.district_id = d.district_id
+WHERE d.A2 = 'Prachatice'",2016.39,12.078,484.605,1390.096,129.597,0.014,14014,5105,19119
+122,financial,simple,State the district and region for loan ID '4990'.,"A2, A3 contains the information about district and region respectively.","SELECT T2.A2, T2.A3 FROM account AS T1 INNER JOIN district AS T2 ON T1.district_id = T2.district_id INNER JOIN loan AS T3 ON T1.account_id = T3.account_id WHERE T3.loan_id = 4990","SELECT d.""A2"", d.""A3""
+FROM ""loan"" l
+INNER JOIN ""account"" a ON l.""account_id"" = a.""account_id""
+INNER JOIN ""district"" d ON a.""district_id"" = d.""district_id""
+WHERE l.""loan_id"" = '4990'",1701.454,17.072,504.634,1138.145,41.597,0.006,14283,5969,20252
+123,financial,simple,"Provide the account ID, district and region for loan amount greater than USD300,000.",A2 contains district names and A3 contains region names.,"SELECT T1.account_id, T2.A2, T2.A3 FROM account AS T1 INNER JOIN district AS T2 ON T1.district_id = T2.district_id INNER JOIN loan AS T3 ON T1.account_id = T3.account_id WHERE T3.amount > 300000","SELECT l.account_id, d.A2, d.A3
+FROM loan l
+JOIN account a ON l.account_id = a.account_id
+JOIN district d ON a.district_id = d.district_id
+WHERE l.amount > 300000",1725.199,14.088,530.793,1180.281,0.011,0.027,14782,6343,21125
+124,financial,simple,"List the loan ID, district and average salary for loan with duration of 60 months.",A3 refers to regions; A11 refers to average salary,"SELECT T3.loan_id, T2.A2, T2.A11 FROM account AS T1 INNER JOIN district AS T2 ON T1.district_id = T2.district_id INNER JOIN loan AS T3 ON T1.account_id = T3.account_id WHERE T3.duration = 60","SELECT l.loan_id, d.A3, d.A11
+FROM loan l
+INNER JOIN account a ON l.account_id = a.account_id
+INNER JOIN district d ON a.district_id = d.district_id
+WHERE l.duration = 60",1269.598,20.441,481.654,767.42,0.01,0.073,14921,6509,21430
+125,financial,challenging,"For loans contracts which are still running where client are in debt, list the district of the and the state the percentage unemployment rate increment from year 1995 to 1996.",Unemployment increment rate in percentage = [(unemployment rate 2016 - unemployment rate 2015) / unemployment rate 2015] * 100; unemployment rate 2015 appears in the A12; unemployment rate 2016 appears in the A13; Loan contracts which are still running where client are in debt can be presented as status = 'D',SELECT CAST((T3.A13 - T3.A12) AS REAL) * 100 / T3.A12 FROM loan AS T1 INNER JOIN account AS T2 ON T1.account_id = T2.account_id INNER JOIN district AS T3 ON T2.district_id = T3.district_id WHERE T1.status = 'D',"SELECT DISTINCT d.A2, ((d.A13 - d.A12) / d.A12) * 100 AS unemployment_increment_percentage
+FROM loan l
+INNER JOIN account a ON l.account_id = a.account_id
+INNER JOIN district d ON a.district_id = d.district_id
+WHERE l.status = 'D'",1878.48,27.217,608.906,1176.351,0.012,65.994,20065,7905,27970
+126,financial,simple,Calculate the percentage of account from 'Decin' district for all accounts are opened in 1993.,A2 contains the information about district.,"SELECT CAST(SUM(T1.A2 = 'Decin') AS REAL) * 100 / COUNT(account_id) FROM district AS T1 INNER JOIN account AS T2 ON T1.district_id = T2.district_id WHERE STRFTIME('%Y', T2.date) = '1993'","SELECT CAST(SUM(CASE WHEN d.""A2"" = 'Decin' THEN 1 ELSE 0 END) AS FLOAT) * 100 / COUNT(*) AS percentage
+FROM ""account"" a
+INNER JOIN ""district"" d ON a.""district_id"" = d.""district_id""
+WHERE STRFTIME('%Y', a.""date"") = '1993'",2031.213,16.323,1168.977,845.818,0.025,0.069,16030,7604,23634
+127,financial,simple,List the account IDs with monthly issuance of statements.,'POPLATEK MESICNE' stands for monthly issuance,SELECT account_id FROM account WHERE Frequency = 'POPLATEK MESICNE',SELECT account_id FROM account WHERE frequency = 'POPLATEK MESICNE',1181.86,13.917,452.424,715.44,0.027,0.051,13337,4165,17502
+128,financial,moderate,"List the top nine districts, by descending order, from the highest to the lowest, the number of female account holders.",A2 refers to districts; Female refers to gender = 'F',"SELECT T2.A2, COUNT(T1.client_id) FROM client AS T1 INNER JOIN district AS T2 ON T1.district_id = T2.district_id WHERE T1.gender = 'F' GROUP BY T2.district_id, T2.A2 ORDER BY COUNT(T1.client_id) DESC LIMIT 9","SELECT d.""A2"", COUNT(c.""client_id"") AS female_count
+FROM client c
+JOIN district d ON c.""district_id"" = d.""district_id""
+WHERE c.""gender"" = 'F'
+GROUP BY d.""district_id"", d.""A2""
+ORDER BY female_count DESC
+LIMIT 9;",1419.749,13.942,596.049,809.684,0.028,0.046,14127,6450,20577
+129,financial,moderate,Which are the top ten withdrawals (non-credit card) by district names for the month of January 1996?,Non-credit card withdraws refers to type = 'VYDAJ'; January 1996 can be found by date LIKE '1996-01%' in the database; A2 means district names,SELECT DISTINCT T1.A2 FROM district AS T1 INNER JOIN account AS T2 ON T1.district_id = T2.district_id INNER JOIN trans AS T3 ON T2.account_id = T3.account_id WHERE T3.type = 'VYDAJ' AND T3.date LIKE '1996-01%' ORDER BY A2 ASC LIMIT 10,"SELECT district.A2, SUM(trans.amount) AS total_amount 
+FROM trans 
+JOIN account ON trans.account_id = account.account_id 
+JOIN district ON account.district_id = district.district_id 
+WHERE trans.type = 'VYDAJ' 
+AND trans.operation != 'VYBER KARTOU' 
+AND trans.date LIKE '1996-01%' 
+GROUP BY district.A2 
+ORDER BY SUM(trans.amount) DESC 
+LIMIT 10",4509.128,28.46,3241.977,1171.071,1.396,66.224,18735,8815,27550
+130,financial,moderate,How many of the account holders in South Bohemia still do not own credit cards?,A3 contains the region names; South Bohemia is one of region names.,SELECT COUNT(T3.account_id) FROM district AS T1 INNER JOIN client AS T2 ON T1.district_id = T2.district_id INNER JOIN disp AS T3 ON T2.client_id = T3.client_id WHERE T1.A3 = 'south Bohemia' AND T3.type != 'OWNER',"SELECT COUNT(*) 
+FROM account a
+JOIN district d ON a.district_id = d.district_id
+LEFT JOIN disp dp ON a.account_id = dp.account_id
+LEFT JOIN card c ON dp.disp_id = c.disp_id
+WHERE d.A3 = 'south Bohemia' AND c.card_id IS NULL",4166.326,16.518,610.245,3534.989,2.442,2.131,15199,8565,23764
+131,financial,moderate,Which district has highest active loan?,"A3 refers to district names; Active loan refers to running contracts; Status = 'C' stands for running contract, OK so far; Status = 'D' stands for running contract, client in debt","SELECT T2.A3 FROM account AS T1 INNER JOIN district AS T2 ON T1.district_id = T2.district_id INNER JOIN loan AS T3 ON T1.account_id = T3.account_id WHERE T3.status IN ('C', 'D') GROUP BY T2.A3 ORDER BY SUM(T3.amount) DESC LIMIT 1","SELECT d.A3
+FROM loan l
+INNER JOIN account a ON l.account_id = a.account_id
+INNER JOIN district d ON a.district_id = d.district_id
+WHERE l.status IN ('C', 'D')
+GROUP BY d.A3
+ORDER BY COUNT(*) DESC
+LIMIT 1",1464.139,17.34,528.712,850.996,1.075,66.017,17025,7316,24341
+132,financial,simple,What is the average loan amount by male borrowers?,Male refers to gender = 'M',SELECT AVG(T4.amount) FROM client AS T1 INNER JOIN disp AS T2 ON T1.client_id = T2.client_id INNER JOIN account AS T3 ON T2.account_id = T3.account_id INNER JOIN loan AS T4 ON T3.account_id = T4.account_id WHERE T1.gender = 'M',"SELECT AVG(l.amount) 
+FROM client c
+INNER JOIN disp d ON c.client_id = d.client_id
+INNER JOIN loan l ON d.account_id = l.account_id
+WHERE c.gender = 'M'",1252.144,17.387,273.63,961.086,0.025,0.016,14648,5746,20394
+133,financial,simple,"In 1996, which districts have the highest unemployment rate? List their branch location and district name.",A2 refers to district names; A13 refers to unemploymant rate in 1996,"SELECT district_id, A2 FROM district ORDER BY A13 DESC LIMIT 1","SELECT district_id, A2, A13
+FROM district
+ORDER BY district.A13 DESC
+LIMIT 1",1650.242,19.694,452.247,997.297,115.965,65.039,16966,7834,24800
+134,financial,simple,"In the branch where the largest number of crimes were committed in 1996, how many accounts were opened?",A16 stands for no. of committed crimes 1996,SELECT COUNT(T2.account_id) FROM district AS T1 INNER JOIN account AS T2 ON T1.district_id = T2.district_id GROUP BY T1.A16 ORDER BY T1.A16 DESC LIMIT 1,"SELECT COUNT(*) 
+FROM account 
+WHERE district_id = (
+    SELECT district_id 
+    FROM district 
+    ORDER BY A16 DESC 
+    LIMIT 1
+)",1619.836,19.314,452.616,891.437,256.464,0.005,15715,8955,24670
+135,financial,moderate,"After making a credit card withdrawal, how many account/s with monthly issuance has a negative balance?",Negative balance means balance < 0; Operation = 'VYBER KARTOU' stands for credit card withdraw. Frequency = 'POPLATEK MESICNE' stands for monthly issurance,SELECT COUNT(T1.account_id) FROM trans AS T1 INNER JOIN account AS T2 ON T1.account_id = T2.account_id WHERE T1.balance < 0 AND T1.operation = 'VYBER KARTOU' AND T2.frequency = 'POPLATEK MESICNE',"SELECT COUNT(DISTINCT t.account_id) 
+FROM trans t 
+INNER JOIN account a ON t.account_id = a.account_id 
+WHERE t.operation = 'VYBER KARTOU' 
+AND a.frequency = 'POPLATEK MESICNE' 
+AND t.balance < 0",1401.813,20.287,467.872,849.083,63.868,0.702,15356,6772,22128
+136,financial,moderate,"Between 1/1/1995 and 12/31/1997, how many loans in the amount of at least 250,000 per account that chose monthly statement issuance were approved?",Frequency = 'POPLATEK MESICNE' stands for monthly issurance,SELECT COUNT(T1.account_id) FROM account AS T1 INNER JOIN loan AS T2 ON T1.account_id = T2.account_id WHERE T2.date BETWEEN '1995-01-01' AND '1997-12-31' AND T1.frequency = 'POPLATEK MESICNE' AND T2.amount >= 250000,"SELECT COUNT(*) 
+FROM loan l 
+INNER JOIN account a ON l.account_id = a.account_id 
+WHERE l.date BETWEEN '1995-01-01' AND '1997-12-31' 
+AND l.amount >= 250000 
+AND a.frequency = 'POPLATEK MESICNE'",1889.633,30.602,1044.784,754.41,59.833,0.003,14865,7366,22231
+137,financial,moderate,How many accounts have running contracts in Branch location 1?,"Status = 'C' stands for running contract, OK so far; Status = 'D' stands for running contract, client in debt",SELECT COUNT(T1.account_id) FROM account AS T1 INNER JOIN district AS T2 ON T1.district_id = T2.district_id INNER JOIN loan AS T3 ON T1.account_id = T3.account_id WHERE T1.district_id = 1 AND (T3.status = 'C' OR T3.status = 'D'),"SELECT COUNT(DISTINCT loan.account_id) 
+FROM loan 
+INNER JOIN account ON loan.account_id = account.account_id 
+WHERE loan.status IN ('C', 'D') AND account.district_id = 1",1208.832,15.66,406.7,732.751,53.716,0.005,14317,6180,20497
+138,financial,moderate,"In the branch where the second-highest number of crimes were committed in 1995 occurred, how many male clients are there?",Male refers to gender = 'M'; A15 stands for no. of commited crimes 1995,"SELECT COUNT(T1.client_id) FROM client AS T1 INNER JOIN district AS T2 ON T1.district_id = T2.district_id WHERE T1.gender = 'M' AND T2.A15 = (SELECT T3.A15 FROM district AS T3 ORDER BY T3.A15 DESC LIMIT 1, 1)","SELECT COUNT(*) 
+FROM client c
+JOIN (
+    SELECT district_id 
+    FROM district 
+    ORDER BY A15 DESC 
+    LIMIT 1 OFFSET 1
+) d ON c.district_id = d.district_id
+WHERE c.gender = 'M'",1830.631,18.096,1054.111,758.398,0.02,0.007,14260,8010,22270
+139,financial,simple,"How many high-level credit cards have ""OWNER"" type of disposition?",High-level credit cards refers to the cards with the gold type.,SELECT COUNT(T1.card_id) FROM card AS T1 INNER JOIN disp AS T2 ON T1.disp_id = T2.disp_id WHERE T1.type = 'gold' AND T2.type = 'OWNER',"SELECT COUNT(*) 
+FROM card c
+INNER JOIN disp d ON c.disp_id = d.disp_id
+WHERE c.type = 'gold' AND d.type = 'OWNER'",875.349,11.219,393.945,470.164,0.019,0.003,13990,5551,19541
+140,financial,simple,"How many accounts are there in the district of ""Pisek""?",A2 refers to district name,SELECT COUNT(T1.account_id) FROM account AS T1 INNER JOIN district AS T2 ON T1.district_id = T2.district_id WHERE T2.A2 = 'Pisek',SELECT COUNT(*) FROM account a INNER JOIN district d ON a.district_id = d.district_id WHERE d.A2 = 'Pisek',904.731,11.972,395.976,496.755,0.021,0.007,13678,4999,18677
+141,financial,simple,"Which districts have transactions greater than USS$10,000 in 1997?",,"SELECT T1.district_id FROM account AS T1 INNER JOIN district AS T2 ON T1.district_id = T2.district_id INNER JOIN trans AS T3 ON T1.account_id = T3.account_id WHERE STRFTIME('%Y', T3.date) = '1997' GROUP BY T1.district_id HAVING SUM(T3.amount) > 10000","SELECT DISTINCT d.A2
+FROM trans t
+INNER JOIN account a ON t.account_id = a.account_id
+INNER JOIN district d ON a.district_id = d.district_id
+WHERE STRFTIME('%Y', t.date) = '1997' AND t.amount > 10000",1050.406,15.501,389.449,527.189,115.727,2.54,16636,8009,24645
+142,financial,simple,Which accounts placed orders for household payment in Pisek?,k_symbol = 'SIPO' refers to household payment,SELECT DISTINCT T2.account_id FROM trans AS T1 INNER JOIN account AS T2 ON T1.account_id = T2.account_id INNER JOIN district AS T3 ON T2.district_id = T3.district_id WHERE T1.k_symbol = 'SIPO' AND T3.A2 = 'Pisek',"SELECT DISTINCT o.account_id
+FROM `order` o
+INNER JOIN `account` a ON o.account_id = a.account_id
+INNER JOIN `district` d ON a.district_id = d.district_id
+WHERE o.k_symbol = 'SIPO' AND d.A2 = 'Pisek'",1114.959,14.818,374.22,621.858,104.049,0.013,16605,6902,23507
+143,financial,simple,What are the accounts that have gold credit cards?,,SELECT T2.account_id FROM disp AS T2  INNER JOIN card AS T1 ON T1.disp_id = T2.disp_id  WHERE T1.type = 'gold',"SELECT DISTINCT account.account_id
+FROM card
+INNER JOIN disp ON card.disp_id = disp.disp_id
+INNER JOIN account ON disp.account_id = account.account_id
+WHERE card.type = 'gold'",954.996,6.322,405.528,495.019,48.121,0.006,14301,6216,20517
+144,financial,moderate,"How much is the average amount in credit card made by account holders in a month, in year 2021?",Operation = 'VYBER KARTOU' refers to credit card withdrawn,"SELECT AVG(T4.amount) FROM card AS T1 INNER JOIN disp AS T2 ON T1.disp_id = T2.disp_id INNER JOIN account AS T3 ON T2.account_id = T3.account_id INNER JOIN trans AS T4 ON T3.account_id = T4.account_id WHERE STRFTIME('%Y', T4.date) = '1998' AND T4.operation = 'VYBER KARTOU'","SELECT AVG(amount) FROM trans WHERE operation = 'VYBER KARTOU' AND STRFTIME('%Y', date) = '2021'",1896.512,21.79,386.47,1118.193,369.508,0.55,21023,11265,32288
+145,financial,moderate,"Who are the account holder identification numbers whose who have transactions on the credit card with the amount is less than the average, in 1998?",Operation = 'VYBER KARTOU' refers to credit card withdrawal,"SELECT T1.account_id FROM trans AS T1 INNER JOIN account AS T2 ON T1.account_id = T2.account_id WHERE STRFTIME('%Y', T1.date) = '1998' AND T1.operation = 'VYBER KARTOU' AND T1.amount < (SELECT AVG(amount) FROM trans WHERE STRFTIME('%Y', date) = '1998')","SELECT DISTINCT d.client_id
+FROM trans t
+JOIN disp d ON t.account_id = d.account_id
+WHERE t.operation = 'VYBER KARTOU' 
+AND STRFTIME('%Y', t.date) = '1998'
+AND t.amount < (
+    SELECT AVG(amount) 
+    FROM trans 
+    WHERE operation = 'VYBER KARTOU' 
+    AND STRFTIME('%Y', date) = '1998'
+)",9566.82,25.787,1087.497,8115.162,268.403,69.97,20276,9795,30071
+146,financial,simple,Who are the female account holders who own credit cards and also have loans?,Female refers to gender = 'F',SELECT T1.client_id FROM client AS T1 INNER JOIN disp AS T2 ON T1.client_id = T2.client_id INNER JOIN account AS T5 ON T2.account_id = T5.account_id INNER JOIN loan AS T3 ON T5.account_id = T3.account_id INNER JOIN card AS T4 ON T2.disp_id = T4.disp_id WHERE T1.gender = 'F',"SELECT DISTINCT c.client_id
+FROM client c
+INNER JOIN disp d ON c.client_id = d.client_id
+INNER JOIN card ca ON d.disp_id = ca.disp_id
+INNER JOIN account a ON d.account_id = a.account_id
+INNER JOIN loan l ON a.account_id = l.account_id
+WHERE c.gender = 'F'",1284.037,15.495,485.453,644.263,138.802,0.023,14812,8227,23039
+147,financial,simple,How many female clients' accounts are in the region of South Bohemia?,Female refers to gender = 'F'; A3 contains the region 'south Bohemia',SELECT COUNT(T1.client_id) FROM client AS T1 INNER JOIN district AS T2 ON T1.district_id = T2.district_id WHERE T1.gender = 'F' AND T2.A3 = 'south Bohemia',"SELECT COUNT(*) 
+FROM client c 
+JOIN disp d ON c.client_id = d.client_id 
+JOIN account a ON d.account_id = a.account_id 
+JOIN district di ON a.district_id = di.district_id 
+WHERE c.gender = 'F' AND di.A3 = 'south Bohemia'",2162.493,14.253,1022.634,998.426,127.146,0.034,14944,7243,22187
+148,financial,moderate,Please list the accounts whose district is Tabor that are eligible for loans.,"District refers to column A2; when the account type = 'OWNER', it's eligible for loans",SELECT T2.account_id FROM district AS T1 INNER JOIN account AS T2 ON T1.district_id = T2.district_id INNER JOIN disp AS T3 ON T2.account_id = T3.account_id WHERE T3.type = 'OWNER' AND T1.A2 = 'Tabor',"SELECT a.account_id
+FROM account a
+INNER JOIN district d ON a.district_id = d.district_id
+INNER JOIN disp ds ON a.account_id = ds.account_id
+WHERE d.A2 = 'Tabor' AND ds.type = 'OWNER'",1883.397,15.635,693.811,1119.661,54.258,0.031,14465,6971,21436
+149,financial,challenging,"Please list the account types that are not eligible for loans, and the average income of residents in the district where the account is located exceeds $8000 but is no more than $9000.","A11 represents the average salary; Salary and income share the similar meanings; when the account type = 'OWNER', it's eligible for loans",SELECT T3.type FROM district AS T1 INNER JOIN account AS T2 ON T1.district_id = T2.district_id INNER JOIN disp AS T3 ON T2.account_id = T3.account_id WHERE T3.type != 'OWNER' AND T1.A11 BETWEEN 8000 AND 9000,"SELECT DISTINCT disp.type
+FROM disp 
+INNER JOIN account ON disp.account_id = account.account_id
+INNER JOIN district ON account.district_id = district.district_id
+WHERE disp.type != 'OWNER' 
+AND district.A11 > 8000 
+AND district.A11 <= 9000",2504.21,23.178,1511.354,969.615,0.044,0.019,14873,8373,23246
+150,financial,moderate,How many accounts in North Bohemia has made a transaction with the partner's bank being AB?,A3 contains the region names; North Bohemia is a region.,SELECT COUNT(T2.account_id) FROM district AS T1 INNER JOIN account AS T2 ON T1.district_id = T2.district_id INNER JOIN trans AS T3 ON T2.account_id = T3.account_id WHERE T3.bank = 'AB' AND T1.A3 = 'north Bohemia',"SELECT COUNT(DISTINCT a.account_id)
+FROM district d
+INNER JOIN account a ON d.district_id = a.district_id
+INNER JOIN trans t ON a.account_id = t.account_id
+WHERE d.A3 = 'north Bohemia' AND t.bank = 'AB'",1123.732,17.289,436.093,613.539,0.728,56.083,16570,6838,23408
+151,financial,moderate,Please list the name of the districts with accounts that made withdrawal transactions.,A2 refers to district name; type = 'VYDAJ' stands for withdrawal transactions,SELECT DISTINCT T1.A2 FROM district AS T1 INNER JOIN account AS T2 ON T1.district_id = T2.district_id INNER JOIN trans AS T3 ON T2.account_id = T3.account_id WHERE T3.type = 'VYDAJ',"SELECT DISTINCT d.""A2""
+FROM trans t
+JOIN account a ON t.""account_id"" = a.""account_id""
+JOIN district d ON a.""district_id"" = d.""district_id""
+WHERE t.""type"" = 'VYDAJ'",916.859,14.112,429.828,467.964,2.785,2.17,14628,6127,20755
+152,financial,moderate,What is the average number of crimes committed in 1995 in regions where the number exceeds 4000 and the region has accounts that are opened starting from the year 1997?,A3 refers to region names; A15 stands for the average number of crimes commited in 1995.,"SELECT AVG(T1.A15) FROM district AS T1 INNER JOIN account AS T2 ON T1.district_id = T2.district_id WHERE STRFTIME('%Y', T2.date) >= '1997' AND T1.A15 > 4000","SELECT AVG(d.A15) AS average_crimes
+FROM district d
+INNER JOIN account a ON d.district_id = a.district_id
+WHERE d.A15 > 4000 
+AND STRFTIME('%Y', a.date) >= '1997'",7347.92,20.972,4092.676,3167.844,2.794,63.634,15885,8212,24097
+153,financial,simple,How many 'classic' cards are eligible for loan?,"when the account type = 'OWNER', it's eligible for loan",SELECT COUNT(T1.card_id) FROM card AS T1 INNER JOIN disp AS T2 ON T1.disp_id = T2.disp_id WHERE T1.type = 'classic' AND T2.type = 'OWNER',"SELECT COUNT(*) 
+FROM card c 
+INNER JOIN disp d ON c.disp_id = d.disp_id 
+WHERE c.type = 'classic' AND d.type = 'OWNER'",932.652,15.02,401.426,514.099,2.1,0.008,14128,6321,20449
+154,financial,simple,How many male clients in 'Hl.m. Praha' district?,District data appears in the A2; Male means that gender = 'M',SELECT COUNT(T1.client_id) FROM client AS T1 INNER JOIN district AS T2 ON T1.district_id = T2.district_id WHERE T1.gender = 'M' AND T2.A2 = 'Hl.m. Praha',"SELECT COUNT(*) 
+FROM client c 
+INNER JOIN district d ON c.district_id = d.district_id 
+WHERE c.gender = 'M' AND d.A2 = 'Hl.m. Praha'",1016.825,15.379,526.882,474.518,0.035,0.01,13982,5356,19338
+155,financial,simple,How many percent of 'Gold' cards were issued prior to 1998?,Percent of Gold = [ count(type = 'gold' and issued date < 1998) / count(all cards)] * 100%,"SELECT CAST(SUM(type = 'gold' AND STRFTIME('%Y', issued) < '1998') AS REAL) * 100 / COUNT(card_id) FROM card","SELECT (COUNT(CASE WHEN type = 'gold' AND STRFTIME('%Y', issued) < '1998' THEN 1 END) * 100.0 / COUNT(*)) AS percentage
+FROM card;",1198.744,14.231,520.651,663.833,0.023,0.005,14773,7357,22130
+156,financial,simple,Who is the owner of the account with the largest loan amount?,,SELECT T1.client_id FROM disp AS T1 INNER JOIN account AS T3 ON T1.account_id = T3.account_id INNER JOIN loan AS T2 ON T3.account_id = T2.account_id WHERE T1.type = 'OWNER' ORDER BY T2.amount DESC LIMIT 1,"SELECT c.gender 
+FROM loan l
+JOIN disp d ON l.account_id = d.account_id
+JOIN client c ON d.client_id = c.client_id
+ORDER BY l.amount DESC
+LIMIT 1",1654.954,9.624,867.25,778.028,0.032,0.02,15680,7488,23168
+157,financial,simple,What is the number of committed crimes in 1995 in the district of the account with the id 532?,A15 contains information about number of committed crimes in 1995,SELECT T1.A15 FROM district AS T1 INNER JOIN `account` AS T2 ON T1.district_id = T2.district_id WHERE T2.account_id = 532,"SELECT d.A15 
+FROM account a 
+INNER JOIN district d ON a.district_id = d.district_id 
+WHERE a.account_id = 532",1236.213,17.173,477.279,741.729,0.027,0.004,14098,5476,19574
+158,financial,simple,What is the district Id of the account that placed the order with the id 33333?,,SELECT T3.district_id FROM `order` AS T1 INNER JOIN account AS T2 ON T1.account_id = T2.account_id INNER JOIN district AS T3 ON T2.district_id = T3.district_id WHERE T1.order_id = 33333,"SELECT a.district_id
+FROM ""order"" o
+JOIN account a ON o.account_id = a.account_id
+WHERE o.order_id = 33333",1336.001,14.169,391.651,744.107,186.07,0.004,16698,6832,23530
+159,financial,simple,List all the withdrawals in cash transactions that the client with the id 3356 makes.,operation = 'VYBER' refers to withdrawal in cash,SELECT T4.trans_id FROM client AS T1 INNER JOIN disp AS T2 ON T1.client_id = T2.client_id INNER JOIN account AS T3 ON T2.account_id = T3.account_id INNER JOIN trans AS T4 ON T3.account_id = T4.account_id WHERE T1.client_id = 3356 AND T4.operation = 'VYBER',"SELECT t.trans_id
+FROM client c
+INNER JOIN disp d ON c.client_id = d.client_id
+INNER JOIN trans t ON d.account_id = t.account_id
+WHERE c.client_id = 3356 
+AND t.operation = 'VYBER'",2310.338,13.903,988.342,1043.082,262.285,2.726,24923,9458,34381
+160,financial,simple,"Among the weekly issuance accounts, how many have a loan of under 200000?",frequency = 'POPLATEK TYDNE' stands for weekly issuance,SELECT COUNT(T1.account_id) FROM loan AS T1 INNER JOIN account AS T2 ON T1.account_id = T2.account_id WHERE T2.frequency = 'POPLATEK TYDNE' AND T1.amount < 200000,"SELECT COUNT(DISTINCT a.account_id)
+FROM account a
+INNER JOIN loan l ON a.account_id = l.account_id
+WHERE a.frequency = 'POPLATEK TYDNE' 
+AND l.amount < 200000",1310.881,17.428,421.074,700.472,171.897,0.01,14036,6786,20822
+161,financial,simple,What type of credit card does the client with the id 13539 own?,,SELECT T3.type FROM disp AS T1 INNER JOIN client AS T2 ON T1.client_id = T2.client_id INNER JOIN card AS T3 ON T1.disp_id = T3.disp_id WHERE T2.client_id = 13539,"SELECT card.type
+FROM client
+JOIN disp ON client.client_id = disp.client_id
+JOIN card ON disp.disp_id = card.disp_id
+WHERE client.client_id = 13539",1577.768,10.185,751.83,714.639,101.105,0.009,14592,6839,21431
+162,financial,simple,What is the region of the client with the id 3541 from?,A3 refers to region,SELECT T1.A3 FROM district AS T1 INNER JOIN client AS T2 ON T1.district_id = T2.district_id WHERE T2.client_id = 3541,"SELECT d.""A3""
+FROM ""client"" c
+INNER JOIN ""district"" d ON c.""district_id"" = d.""district_id""
+WHERE c.""client_id"" = 3541",1289.526,9.188,516.68,709.38,54.271,0.007,13891,5377,19268
+163,financial,moderate,Which district has the most accounts with loan contracts finished with no problems?,status = 'A' refers to loan contracts finished with no problems,SELECT T1.A2 FROM District AS T1 INNER JOIN Account AS T2 ON T1.District_id = T2.District_id INNER JOIN Loan AS T3 ON T2.Account_id = T3.Account_id WHERE T3.status = 'A' GROUP BY T1.District_id ORDER BY COUNT(T2.Account_id) DESC LIMIT 1,"SELECT d.A2 
+FROM loan l 
+INNER JOIN account a ON l.account_id = a.account_id 
+INNER JOIN district d ON a.district_id = d.district_id 
+WHERE l.status = 'A' 
+GROUP BY d.A2 
+ORDER BY COUNT(*) DESC 
+LIMIT 1",1386.139,14.47,587.306,690.172,94.179,0.013,16164,7345,23509
+164,financial,simple,Who placed the order with the id 32423?,,SELECT T3.client_id FROM `order` AS T1 INNER JOIN account AS T2 ON T1.account_id = T2.account_id INNER JOIN disp AS T4 ON T4.account_id = T2.account_id  INNER JOIN client AS T3 ON T4.client_id = T3.client_id WHERE T1.order_id = 32423,"SELECT c.gender
+FROM ""order"" o
+JOIN account a ON o.account_id = a.account_id
+JOIN disp d ON a.account_id = d.account_id
+JOIN client c ON d.client_id = c.client_id
+WHERE o.order_id = 32423",1920.957,12.861,1194.833,523.109,129.519,60.635,18032,8402,26434
+165,financial,simple,Please list all the transactions made by accounts from district 5.,,SELECT T3.trans_id FROM district AS T1 INNER JOIN account AS T2 ON T1.district_id = T2.district_id INNER JOIN trans AS T3 ON T2.account_id = T3.account_id WHERE T1.district_id = 5,"SELECT t.trans_id 
+FROM trans t 
+INNER JOIN account a ON t.account_id = a.account_id 
+WHERE a.district_id = 5",1305.952,8.83,336.175,507.225,451.748,1.974,29193,7312,36505
+166,financial,simple,How many of the accounts are from Jesenik district?,,SELECT COUNT(T2.account_id) FROM district AS T1 INNER JOIN account AS T2 ON T1.district_id = T2.district_id WHERE T1.A2 = 'Jesenik',"SELECT COUNT(*) 
+FROM account 
+INNER JOIN district ON account.district_id = district.district_id 
+WHERE district.A2 = 'Jesenik'",1162.92,11.151,464.355,557.894,129.512,0.007,13778,5428,19206
+167,financial,simple,List all the clients' IDs whose junior credit cards were issued after 1996.,After 1996 means date > = '1997-01-01,SELECT T2.client_id FROM card AS T1 INNER JOIN disp AS T2 ON T1.disp_id = T2.disp_id WHERE T1.type = 'junior' AND T1.issued >= '1997-01-01',"SELECT DISTINCT c.client_id 
+FROM client c
+JOIN disp d ON c.client_id = d.client_id
+JOIN card k ON d.disp_id = k.disp_id
+WHERE k.type = 'junior' AND k.issued >= '1997-01-01'",1324.705,23.802,600.857,584.645,115.38,0.021,14760,6530,21290
+168,financial,moderate,What percentage of clients who opened their accounts in the district with an average salary of over 10000 are women?,Female refers to gender = 'F'; Woman and female are closed; Average salary can be found in A11,SELECT CAST(SUM(T2.gender = 'F') AS REAL) * 100 / COUNT(T2.client_id) FROM district AS T1 INNER JOIN client AS T2 ON T1.district_id = T2.district_id WHERE T1.A11 > 10000,"SELECT (COUNT(CASE WHEN c.gender = 'F' THEN 1 END) * 100.0 / COUNT(*)) AS percentage
+FROM client c
+INNER JOIN district d ON c.district_id = d.district_id
+WHERE d.A11 > 10000",2341.857,15.503,1172.042,1114.872,39.211,0.227,14486,7517,22003
+169,financial,challenging,What was the growth rate of the total amount of loans across all accounts for a male client between 1996 and 1997?,Growth rate = (sum of amount_1997 - sum of amount_1996) / (sum of amount_1996) * 100%; Male refers to gender = 'M',"SELECT CAST((SUM(CASE WHEN STRFTIME('%Y', T1.date) = '1997' THEN T1.amount ELSE 0 END) - SUM(CASE WHEN STRFTIME('%Y', T1.date) = '1996' THEN T1.amount ELSE 0 END)) AS REAL) * 100 / SUM(CASE WHEN STRFTIME('%Y', T1.date) = '1996' THEN T1.amount ELSE 0 END) FROM loan AS T1 INNER JOIN account AS T2 ON T1.account_id = T2.account_id INNER JOIN disp AS T3 ON T3.account_id = T2.account_id INNER JOIN client AS T4 ON T4.client_id = T3.client_id WHERE T4.gender = 'M' AND T3.type = 'OWNER'","SELECT 
+    CAST((SUM(CASE WHEN STRFTIME('%Y', l.date) = '1997' THEN l.amount ELSE 0 END) - 
+          SUM(CASE WHEN STRFTIME('%Y', l.date) = '1996' THEN l.amount ELSE 0 END)) AS FLOAT) * 100.0 / 
+    SUM(CASE WHEN STRFTIME('%Y', l.date) = '1996' THEN l.amount ELSE 0 END) AS growth_rate
+FROM loan l
+JOIN disp d ON l.account_id = d.account_id
+JOIN client c ON d.client_id = c.client_id
+WHERE c.gender = 'M' 
+  AND STRFTIME('%Y', l.date) IN ('1996', '1997')",2124.301,26.541,546.964,1515.302,35.442,0.051,17189,9366,26555
+170,financial,simple,How many credit card withdrawals were recorded after 1995?,Operation = 'VYBER KARTOU' means credit card withdrawals,"SELECT COUNT(account_id) FROM trans WHERE STRFTIME('%Y', date) > '1995' AND operation = 'VYBER KARTOU'","SELECT COUNT(*) FROM trans WHERE operation = 'VYBER KARTOU' AND STRFTIME('%Y', date) > '1995'",1162.624,10.388,436.722,714.44,0.467,0.607,14103,5664,19767
+171,financial,moderate,What was the difference in the number of crimes committed in East and North Bohemia in 1996?,Difference in no. of committed crimes between 2 regions = Total no. of committed crimes in 1996 in north Bohemia - Total no. of committed crimes in 1996 in e ast Bohemia. A3 refers to region. Data about no. of committed crimes 1996 appears in A16,"SELECT SUM(IIF(A3 = 'east Bohemia', A16, 0)) - SUM(IIF(A3 = 'north Bohemia', A16, 0)) FROM district","SELECT 
+    (SELECT SUM(A16) FROM district WHERE A3 = 'north Bohemia') - 
+    (SELECT SUM(A16) FROM district WHERE A3 = 'east Bohemia') AS crime_difference",1678.634,12.078,435.896,1104.368,126.283,0.009,14842,7068,21910
+172,financial,simple,How many owner and disponent dispositions are there from account number 1 to account number 10?,,"SELECT SUM(type = 'OWNER') , SUM(type = 'DISPONENT') FROM disp WHERE account_id BETWEEN 1 AND 10","SELECT type, COUNT(*) AS count FROM disp WHERE account_id BETWEEN 1 AND 10 GROUP BY type",1602.472,10.404,302.668,1214.08,14.626,60.695,14649,6388,21037
+173,financial,challenging,How often does account number 3 request an account statement to be released? What was the aim of debiting 3539 in total?,k_symbol refers to the purpose of payments,"SELECT T1.frequency, T2.k_symbol FROM account AS T1 INNER JOIN (SELECT account_id, k_symbol, SUM(amount) AS total_amount FROM `order` GROUP BY account_id, k_symbol) AS T2 ON T1.account_id = T2.account_id WHERE T1.account_id = 3 AND T2.total_amount = 3539","SELECT (SELECT COUNT(*) FROM trans WHERE account_id = 3 AND k_symbol = 'SLUZBY') AS statement_count, (SELECT k_symbol FROM trans WHERE account_id = 3 AND amount = 3539 LIMIT 1) AS purpose",21940.927,17.277,7707.781,14140.342,14.871,60.655,13285,6846,20131
+174,financial,simple,What year was account owner number 130 born?,,"SELECT STRFTIME('%Y', T1.birth_date) FROM client AS T1 INNER JOIN disp AS T3 ON T1.client_id = T3.client_id INNER JOIN account AS T2 ON T3.account_id = T2.account_id WHERE T2.account_id = 130","SELECT STRFTIME('%Y', c.birth_date) 
+FROM disp d 
+INNER JOIN client c ON d.client_id = c.client_id 
+WHERE d.account_id = 130",1152.197,6.853,401.378,729.097,14.862,0.006,14699,6728,21427
+175,financial,moderate,How many accounts have an owner disposition and request for a statement to be generated upon a transaction?,Frequency = 'POPLATEK PO OBRATU' stands for issuance after transaction,SELECT COUNT(T1.account_id) FROM account AS T1 INNER JOIN disp AS T2 ON T1.account_id = T2.account_id WHERE T2.type = 'OWNER' AND T1.frequency = 'POPLATEK PO OBRATU',"SELECT COUNT(*) 
+FROM disp 
+INNER JOIN account ON disp.account_id = account.account_id 
+WHERE disp.type = 'OWNER' 
+AND account.frequency = 'POPLATEK PO OBRATU'",1257.942,20.418,450.538,772.482,14.496,0.007,14089,5958,20047
+176,financial,simple,"What is the amount of debt that client number 992 has, and how is this client doing with payments?",,"SELECT T4.amount, T4.status FROM client AS T1 INNER JOIN disp AS T2 ON T1.client_id = T2.client_id INNER JOIN account AS T3 on T2.account_id = T3.account_id INNER JOIN loan AS T4 ON T3.account_id = T4.account_id WHERE T1.client_id = 992","SELECT l.amount, l.status
+FROM client c
+INNER JOIN disp d ON c.client_id = d.client_id
+INNER JOIN account a ON d.account_id = a.account_id
+INNER JOIN loan l ON a.account_id = l.account_id
+WHERE c.client_id = 992",1539.192,12.141,755.164,771.543,0.33,0.014,15177,7659,22836
+177,financial,simple,"What is the sum that client number 4's account has following transaction 851? Who owns this account, a man or a woman?",,"SELECT T4.balance, T1.gender FROM client AS T1 INNER JOIN disp AS T2 ON T1.client_id = T2.client_id INNER JOIN account AS T3 ON T2.account_id =T3.account_id INNER JOIN trans AS T4 ON T3.account_id = T4.account_id WHERE T1.client_id = 4 AND T4.trans_id = 851","SELECT t.balance, c.gender
+FROM disp d
+JOIN trans t ON d.account_id = t.account_id
+JOIN client c ON d.client_id = c.client_id
+WHERE d.client_id = 4 AND t.trans_id = 851",2317.321,20.293,1461.456,835.535,0.03,0.007,14952,9615,24567
+178,financial,simple,Which kind of credit card does client number 9 possess?,,SELECT T3.type FROM client AS T1 INNER JOIN disp AS T2 ON T1.client_id = T2.client_id INNER JOIN card AS T3 ON T2.disp_id = T3.disp_id WHERE T1.client_id = 9,"SELECT c.""type""
+FROM client cl
+INNER JOIN disp d ON cl.""client_id"" = d.""client_id""
+INNER JOIN card c ON d.""disp_id"" = c.""disp_id""
+WHERE cl.""client_id"" = 9",1600.515,10.258,630.564,959.66,0.027,0.005,14554,6038,20592
+179,financial,simple,"How much, in total, did client number 617 pay for all of the transactions in 1998?",,"SELECT SUM(T3.amount) FROM client AS T1 INNER JOIN disp AS T4 ON T1.client_id = T4.client_id INNER JOIN account AS T2 ON T4.account_id = T2.account_id INNER JOIN trans AS T3 ON T2.account_id = T3.account_id WHERE STRFTIME('%Y', T3.date)= '1998' AND T1.client_id = 617","SELECT SUM(t.amount) AS total_payment
+FROM client c
+INNER JOIN disp d ON c.client_id = d.client_id
+INNER JOIN account a ON d.account_id = a.account_id
+INNER JOIN trans t ON a.account_id = t.account_id
+WHERE c.client_id = 617
+AND STRFTIME('%Y', t.date) = '1998'
+AND t.type = 'VYDAJ'",2163.819,18.182,1107.483,1028.179,4.621,5.354,15578,8491,24069
+180,financial,moderate,"Please provide a list of clients who were born between 1983 and 1987 and whose account branch is in East Bohemia, along with their IDs.",,"SELECT T1.client_id, T3.account_id FROM client AS T1 INNER JOIN district AS T2 ON T1.district_id = T2.district_id INNER JOIN disp AS T4 ON T1.client_id = T4.client_id INNER JOIN account AS T3 ON T2.district_id = T3.district_id and T4.account_id = T3.account_id WHERE T2.A3 = 'east Bohemia' AND STRFTIME('%Y', T1.birth_date) BETWEEN '1983' AND '1987'","SELECT c.client_id
+FROM client c
+INNER JOIN district d ON c.district_id = d.district_id
+WHERE STRFTIME('%Y', c.birth_date) BETWEEN '1983' AND '1987'
+AND d.A3 = 'east Bohemia'",1814.194,23.607,344.602,1441.301,4.636,0.047,15303,8112,23415
+181,financial,simple,Please provide the IDs of the 3 female clients with the largest loans.,Female refers to gender = 'F',SELECT T1.client_id FROM client AS T1 INNER JOIN disp AS T4 on T1.client_id= T4.client_id INNER JOIN account AS T2 ON T4.account_id = T2.account_id  INNER JOIN loan AS T3 ON T2.account_id = T3.account_id and T4.account_id = T3.account_id WHERE T1.gender = 'F' ORDER BY T3.amount DESC LIMIT 3,"SELECT c.client_id 
+FROM client c 
+INNER JOIN disp d ON c.client_id = d.client_id 
+INNER JOIN loan l ON d.account_id = l.account_id 
+WHERE c.gender = 'F' 
+ORDER BY l.amount DESC 
+LIMIT 3",1686.523,16.07,546.615,1119.178,4.644,0.017,15307,7197,22504
+182,financial,moderate,How many male customers who were born between 1974 and 1976 have made a payment on their home in excess of $4000?,Man and male refers to gender = 'M'; 'SIPO' stands for household payment,"SELECT COUNT(T1.account_id) FROM trans AS T1 INNER JOIN account AS T2 ON T1.account_id = T2.account_id INNER JOIN disp AS T4 ON T2.account_id = T4.account_id INNER JOIN client AS T3 ON T4.client_id = T3.client_id WHERE STRFTIME('%Y', T3.birth_date) BETWEEN '1974' AND '1976' AND T3.gender = 'M' AND T1.amount > 4000 AND T1.k_symbol = 'SIPO'","SELECT COUNT(DISTINCT c.client_id)
+FROM client c
+JOIN disp d ON c.client_id = d.client_id
+JOIN ""order"" o ON d.account_id = o.account_id
+WHERE c.gender = 'M'
+AND STRFTIME('%Y', c.birth_date) BETWEEN '1974' AND '1976'
+AND o.k_symbol = 'SIPO'
+AND o.amount > 4000",2434.287,27.184,891.618,1391.742,123.207,0.535,19224,9028,28252
+183,financial,simple,How many accounts in Beroun were opened after 1996?,,"SELECT COUNT(account_id) FROM account AS T1 INNER JOIN district AS T2 ON T1.district_id = T2.district_id WHERE STRFTIME('%Y', T1.date) > '1996' AND T2.A2 = 'Beroun'","SELECT COUNT(*) 
+FROM account 
+INNER JOIN district ON account.district_id = district.district_id 
+WHERE district.A2 = 'Beroun' 
+AND account.date > '1996-12-31'",3983.039,18.329,2586.636,1292.881,85.164,0.03,14951,7982,22933
+184,financial,simple,How many female customers have a junior credit card?,Female refers to gender = 'F',SELECT COUNT(T1.client_id) FROM client AS T1 INNER JOIN disp AS T2 ON T1.client_id = T2.client_id INNER JOIN card AS T3 ON T2.disp_id = T3.disp_id WHERE T1.gender = 'F' AND T3.type = 'junior',"SELECT COUNT(*) 
+FROM client AS c
+INNER JOIN disp AS d ON c.client_id = d.client_id
+INNER JOIN card AS k ON d.disp_id = k.disp_id
+WHERE c.gender = 'F' AND k.type = 'junior'",1822.695,18.49,594.559,1189.119,20.521,0.006,14474,6496,20970
+185,financial,moderate,What proportion of customers who have accounts at the Prague branch are female?,Female refers to gender = 'F'; Percentage of female clients in Prague branch = count[female clients with accounts in Prague branch / count(clients with accounts in Prague branch)] * 100%; A3 may contain information about Prague,SELECT CAST(SUM(T2.gender = 'F') AS REAL) / COUNT(T2.client_id) * 100 FROM district AS T1 INNER JOIN client AS T2 ON T1.district_id = T2.district_id WHERE T1.A3 = 'Prague',"SELECT CAST(COUNT(CASE WHEN c.gender = 'F' THEN 1 END) AS FLOAT) * 100 / COUNT(*) AS proportion
+FROM client c
+JOIN disp d ON c.client_id = d.client_id
+JOIN account a ON d.account_id = a.account_id
+JOIN district di ON a.district_id = di.district_id
+WHERE di.A3 = 'Prague'",1862.821,17.782,890.747,933.742,20.528,0.023,16474,7880,24354
+186,financial,moderate,What percentage of male clients request for weekly statements to be issued?,Percentage of male clients = [count(male clients who requested weekly statements / count(clients who requested weekly statements)] * 100%; Male means gender = 'M'; 'POPLATEK TYDNE' stands for weekly issuance,SELECT CAST(SUM(T1.gender = 'M') AS REAL) * 100 / COUNT(T1.client_id) FROM client AS T1 INNER JOIN district AS T3 ON T1.district_id = T3.district_id INNER JOIN account AS T2 ON T2.district_id = T3.district_id INNER JOIN disp as T4 on T1.client_id = T4.client_id AND T2.account_id = T4.account_id WHERE T2.frequency = 'POPLATEK TYDNE',"SELECT 
+    CAST(SUM(CASE WHEN c.gender = 'M' THEN 1 ELSE 0 END) AS FLOAT) * 100 / COUNT(*) AS percentage
+FROM client c
+INNER JOIN disp d ON c.client_id = d.client_id
+INNER JOIN account a ON d.account_id = a.account_id
+WHERE a.frequency = 'POPLATEK TYDNE'",1494.315,22.565,456.262,1015.439,0.035,0.014,15986,7798,23784
+187,financial,simple,How many clients who choose statement of weekly issuance are Owner?,Frequency = 'POPLATEK TYDNE' refers to weekly issuance,SELECT COUNT(T2.account_id) FROM account AS T1 INNER JOIN disp AS T2 ON T2.account_id = T1.account_id WHERE T1.frequency = 'POPLATEK TYDNE' AND T2.type = 'OWNER',"SELECT COUNT(DISTINCT d.client_id) 
+FROM disp d 
+INNER JOIN account a ON d.account_id = a.account_id 
+WHERE a.frequency = 'POPLATEK TYDNE' AND d.type = 'OWNER'",1463.183,17.643,770.886,674.622,0.022,0.01,14398,6539,20937
+188,financial,moderate,"Among the accounts who have loan validity more than 24 months, list out the accounts that have the lowest approved amount and have account opening date before 1997.",,"SELECT T1.account_id FROM loan AS T1 INNER JOIN account AS T2 ON T1.account_id = T2.account_id WHERE T1.duration > 24 AND STRFTIME('%Y', T2.date) < '1997' ORDER BY T1.amount ASC LIMIT 1","SELECT a.account_id
+FROM account a
+JOIN loan l ON a.account_id = l.account_id
+WHERE l.duration > 24
+AND l.amount = (
+    SELECT l2.amount
+    FROM loan l2
+    JOIN account a2 ON l2.account_id = a2.account_id
+    WHERE l2.duration > 24
+    ORDER BY l2.amount ASC
+    LIMIT 1
+)
+AND a.date < '1997-01-01'",4331.507,22.058,1126.418,2560.495,622.53,0.007,21384,13515,34899
+189,financial,moderate,Name the account numbers of female clients who are oldest and have lowest average salary?,Female refers to 'F' in the gender; A11 contains information about average salary,"SELECT T3.account_id FROM client AS T1 INNER JOIN district AS T2 ON T1.district_id = T2.district_id INNER JOIN account AS T3 ON T2.district_id = T3.district_id INNER JOIN disp AS T4 ON T1.client_id = T4.client_id AND T4.account_id = T3.account_id  WHERE T1.gender = 'F' ORDER BY T1.birth_date ASC, T2.A11 ASC LIMIT 1","SELECT a.account_id
+FROM account AS a
+JOIN disp AS d ON a.account_id = d.account_id
+JOIN client AS c ON d.client_id = c.client_id
+JOIN district AS dist ON a.district_id = dist.district_id
+WHERE c.gender = 'F'
+ORDER BY c.birth_date ASC, dist.A11 ASC
+LIMIT 1;",5685.542,17.174,3271.035,1350.155,1047.155,0.022,39125,24192,63317
+190,financial,simple,How many clients who were born in 1920 stay in east Bohemia?,"East Bohemia appears in the column A3, which refers to the region.","SELECT COUNT(T1.client_id) FROM client AS T1 INNER JOIN district AS T2 ON T1.district_id = T2.district_id WHERE STRFTIME('%Y', T1.birth_date) = '1920' AND T2.A3 = 'east Bohemia'","SELECT COUNT(*) 
+FROM client 
+JOIN district ON client.district_id = district.district_id 
+WHERE STRFTIME('%Y', client.birth_date) = '1920' 
+AND district.A3 = 'east Bohemia'",2388.912,15.316,599.386,1210.262,563.899,0.048,14006,6702,20708
+191,financial,simple,How many loan accounts are for pre-payment of duration of 24 months with weekly issuance of statement.,Frequency = 'POPLATEK TYDNE' referes to weekly statement,SELECT COUNT(T2.account_id) FROM account AS T1 INNER JOIN loan AS T2 ON T1.account_id = T2.account_id WHERE T2.duration = 24 AND T1.frequency = 'POPLATEK TYDNE',"SELECT COUNT(*) 
+FROM loan l 
+INNER JOIN account a ON l.account_id = a.account_id 
+WHERE l.duration = 24 AND a.frequency = 'POPLATEK TYDNE'",2278.867,23.411,518.718,1200.579,536.153,0.005,14273,5721,19994
+192,financial,moderate,What is the average amount of loan which are still on running contract with statement issuance after each transaction?,"status = 'C' stands for running contract, OK so far; status = 'D' stands for running contract, client in debt. 'POPLATEK PO OBRATU' stands for issuance after transaction","SELECT AVG(T2.amount) FROM account AS T1 INNER JOIN loan AS T2 ON T1.account_id = T2.account_id WHERE T2.status IN ('C', 'D') AND T1.frequency = 'POPLATEK PO OBRATU'","SELECT AVG(l.amount) 
+FROM loan l 
+INNER JOIN account a ON l.account_id = a.account_id 
+WHERE l.status IN ('C', 'D') 
+AND a.frequency = 'POPLATEK PO OBRATU'",2085.959,22.551,428.719,1120.057,514.626,0.006,14547,6321,20868
+193,financial,moderate,List all ID and district for clients that can only have the right to issue permanent orders or apply for loans.,Only the owner accounts have the right to issue permanent orders or apply for loans,"SELECT T3.client_id, T2.district_id, T2.A2 FROM account AS T1 INNER JOIN district AS T2 ON T1.district_id = T2.district_id INNER JOIN disp AS T3 ON T1.account_id = T3.account_id WHERE T3.type = 'OWNER'","SELECT c.client_id, d.A2
+FROM disp
+JOIN client c ON disp.client_id = c.client_id
+JOIN district d ON c.district_id = d.district_id
+WHERE disp.type = 'OWNER'",2025.36,20.809,359.966,1058.695,585.742,0.148,16373,6834,23207
+194,financial,moderate,"Provide the IDs and age of the client with high level credit card, which is eligible for loans.",the credit card is high-level refers to card.type = 'gold'; eligible for loans refers to disp.type = 'OWNER',"SELECT T1.client_id, STRFTIME('%Y', CURRENT_TIMESTAMP) - STRFTIME('%Y', T3.birth_date) FROM disp AS T1 INNER JOIN card AS T2 ON T2.disp_id = T1.disp_id INNER JOIN client AS T3 ON T1.client_id = T3.client_id WHERE T2.type = 'gold' AND T1.type = 'OWNER'","SELECT c.client_id, CAST(STRFTIME('%Y', 'now') AS INTEGER) - CAST(STRFTIME('%Y', c.birth_date) AS INTEGER) AS age
+FROM client c
+INNER JOIN disp d ON c.client_id = d.client_id
+INNER JOIN card k ON d.disp_id = k.disp_id
+WHERE k.type = 'gold' AND d.type = 'OWNER'",1579.849,20.379,643.57,575.425,340.466,0.009,14752,7355,22107
+195,toxicology,simple,What is the most common bond type?,most common bond type refers MAX(COUNT(bond_type)),"SELECT T.bond_type FROM ( SELECT bond_type, COUNT(bond_id) FROM bond GROUP BY bond_type ORDER BY COUNT(bond_id) DESC LIMIT 1 ) AS T","SELECT bond_type
+FROM bond
+WHERE bond_type IS NOT NULL
+GROUP BY bond_type
+ORDER BY COUNT(*) DESC
+LIMIT 1",862.335,10.644,249.288,580.48,21.893,0.029,7604,4534,12138
+196,toxicology,simple,"In the non-carcinogenic molecules, how many contain chlorine atoms?",non-carcinogenic molecules refers to label = '-'; chlorine atoms refers to element = 'cl',SELECT COUNT(DISTINCT T1.molecule_id) FROM molecule AS T1 INNER JOIN atom AS T2 ON T1.molecule_id = T2.molecule_id WHERE T2.element = 'cl' AND T1.label = '-',"SELECT COUNT(DISTINCT m.molecule_id)
+FROM molecule m
+INNER JOIN atom a ON m.molecule_id = a.molecule_id
+WHERE m.label = '-' AND a.element = 'cl'",1157.749,13.804,367.825,754.233,21.877,0.01,8750,6282,15032
+197,toxicology,moderate,Calculate the average number of oxygen atoms in single-bonded molecules.,single-bonded molecules refers to bond_type = '-' ; average number of oxygen atom = AVG(element = 'o'),"SELECT AVG(oxygen_count) FROM (SELECT T1.molecule_id, COUNT(T1.element) AS oxygen_count FROM atom AS T1 INNER JOIN bond AS T2 ON T1.molecule_id = T2.molecule_id  WHERE T2.bond_type = '-' AND T1.element = 'o'  GROUP BY T1.molecule_id) AS oxygen_counts","SELECT AVG(oxygen_count) 
+FROM (
+    SELECT a.molecule_id, COUNT(*) as oxygen_count
+    FROM atom a
+    INNER JOIN bond b ON a.molecule_id = b.molecule_id
+    WHERE b.bond_type = '-' AND a.element = 'o'
+    GROUP BY a.molecule_id
+) subquery",6070.968,13.636,465.516,5500.692,22.085,69.039,10843,9802,20645
+198,toxicology,challenging,On average how many carcinogenic molecules are single bonded?,"carcinogenic molecules refers to label = '+'; single-bonded refers to bond_type = '-'; average = DIVIDE(SUM(bond_type = '-'), COUNT(atom_id))","SELECT AVG(single_bond_count) FROM (SELECT T3.molecule_id, COUNT(T1.bond_type) AS single_bond_count FROM bond AS T1  INNER JOIN atom AS T2 ON T1.molecule_id = T2.molecule_id INNER JOIN molecule AS T3 ON T3.molecule_id = T2.molecule_id WHERE T1.bond_type = '-' AND T3.label = '+' GROUP BY T3.molecule_id) AS subquery","SELECT AVG(single_bond_count) AS average_single_bonds
+FROM (
+    SELECT m.molecule_id, COUNT(b.bond_id) AS single_bond_count
+    FROM molecule m
+    INNER JOIN bond b ON m.molecule_id = b.molecule_id
+    WHERE m.label = '+' AND b.bond_type = '-'
+    GROUP BY m.molecule_id
+) AS molecule_bond_counts",11188.847,12.432,4295.869,6858.299,22.148,0.099,10224,10458,20682
+199,toxicology,simple,"In the molecule containing sodium atoms, how many are non-carcinogenic?",non-carcinogenic refers to label = '-'; sodium atoms refers to element = 'na',SELECT COUNT(DISTINCT T2.molecule_id) FROM atom AS T1 INNER JOIN molecule AS T2 ON T1.molecule_id = T2.molecule_id WHERE T1.element = 'na' AND T2.label = '-',"SELECT COUNT(DISTINCT m.molecule_id)
+FROM molecule m
+INNER JOIN atom a ON m.molecule_id = a.molecule_id
+WHERE a.element = 'na' AND m.label = '-'",1694.979,13.101,363.008,1249.701,0.383,68.786,9781,6822,16603
+200,toxicology,simple,Find the triple-bonded molecules which are carcinogenic.,triple-bonded molecules refers to bond_type = '#'; carcinogenic refers to label = '+',SELECT DISTINCT T2.molecule_id FROM bond AS T1 INNER JOIN molecule AS T2 ON T1.molecule_id = T2.molecule_id WHERE T1.bond_type = '#' AND T2.label = '+',"SELECT DISTINCT b.molecule_id
+FROM bond b
+INNER JOIN molecule m ON b.molecule_id = m.molecule_id
+WHERE b.bond_type = '#' AND m.label = '+'",1721.17,12.016,383.872,1324.89,0.383,0.008,8516,6602,15118
+201,toxicology,moderate,What is the percentage of carbon in double-bond molecules?,"carbon refers to element = 'c'; double-bond molecules refers to bond_type = '='; percentage = DIVIDE(SUM(element = 'c'), COUNT(atom_id))",SELECT CAST(COUNT(DISTINCT CASE WHEN T1.element = 'c' THEN T1.atom_id ELSE NULL END) AS REAL) * 100 / COUNT(DISTINCT T1.atom_id) FROM atom AS T1 INNER JOIN bond AS T2 ON T1.molecule_id = T2.molecule_id WHERE T2.bond_type = '=',"SELECT 
+    (COUNT(CASE WHEN a.element = 'c' THEN 1 END) * 100.0 / COUNT(a.atom_id)) AS percentage_carbon
+FROM 
+    atom a
+    JOIN connected c ON a.atom_id = c.atom_id
+    JOIN bond b ON c.bond_id = b.bond_id
+WHERE 
+    b.bond_type = '='",2019.166,15.507,349.628,1588.127,0.48,65.425,12358,7957,20315
+202,toxicology,simple,How many triple type bonds are there?,triple type bonds refers to bond_type = '#',SELECT COUNT(T.bond_id) FROM bond AS T WHERE T.bond_type = '#',SELECT COUNT(*) FROM bond WHERE bond_type = '#',1830.568,11.829,268.255,1550.007,0.468,0.009,7568,4118,11686
+203,toxicology,simple,In how many atoms is there no bromine?,atoms with no bromine refers to element ! = 'br',SELECT COUNT(DISTINCT T.atom_id) FROM atom AS T WHERE T.element <> 'br',SELECT COUNT(*) FROM atom WHERE element != 'br',1644.785,11.051,228.505,1404.96,0.256,0.014,7796,4341,12137
+204,toxicology,simple,"Of the first 100 molecules in number order, how many are carcinogenic?",first 100 molecules in number order refers to molecule_id between 'TR000' and 'TR099'; label = '+' means molecules are carcinogenic,SELECT COUNT(T.molecule_id) FROM molecule AS T WHERE molecule_id BETWEEN 'TR000' AND 'TR099' AND T.label = '+',"SELECT COUNT(*) 
+FROM molecule 
+WHERE molecule_id BETWEEN 'TR000' AND 'TR099' 
+AND label = '+'",1596.628,25.278,300.446,1270.718,0.182,0.003,10017,6834,16851
+205,toxicology,simple,Identify by their ID the molecules in which there is carbon.,carbon refers to element = 'c';,SELECT T.molecule_id FROM atom AS T WHERE T.element = 'c',SELECT molecule_id FROM atom WHERE element = 'c',1254.754,11.073,280.062,963.374,0.187,0.059,8426,5120,13546
+206,toxicology,challenging,What elements are in the TR004_8_9 bond atoms?,TR004_8_9 bond atoms refers to bond_id = 'TR004_8_9';,SELECT DISTINCT T1.element FROM atom AS T1 INNER JOIN connected AS T2 ON T1.atom_id = T2.atom_id WHERE T2.bond_id = 'TR004_8_9',"SELECT DISTINCT a1.element, a2.element
+FROM connected c
+JOIN atom a1 ON c.atom_id = a1.atom_id
+JOIN atom a2 ON c.atom_id2 = a2.atom_id
+WHERE c.bond_id = 'TR004_8_9'",1409.809,15.362,279.079,1115.132,0.191,0.046,9359,6783,16142
+207,toxicology,challenging,What elements are in a double type bond?,double type bond refers to bond_type = '=';,SELECT DISTINCT T1.element FROM atom AS T1 INNER JOIN bond AS T2 ON T1.molecule_id = T2.molecule_id INNER JOIN connected AS T3 ON T1.atom_id = T3.atom_id WHERE T2.bond_type = '=',"SELECT 
+    atom1.element AS element1,
+    atom2.element AS element2
+FROM 
+    bond
+    JOIN connected ON bond.bond_id = connected.bond_id
+    JOIN atom AS atom1 ON connected.atom_id = atom1.atom_id
+    JOIN atom AS atom2 ON connected.atom_id2 = atom2.atom_id
+WHERE 
+    bond.bond_type = '='",1426.513,10.596,317.524,1098.013,0.19,0.19,9878,7256,17134
+208,toxicology,moderate,Which type of label is the most numerous in atoms with hydrogen?,with hydrogen refers to element = 'h'; label most numerous in atoms refers to MAX(COUNT(label)); ,"SELECT T.label FROM ( SELECT T2.label, COUNT(T2.molecule_id) FROM atom AS T1 INNER JOIN molecule AS T2 ON T1.molecule_id = T2.molecule_id WHERE T1.element = 'h' GROUP BY T2.label ORDER BY COUNT(T2.molecule_id) DESC LIMIT 1 ) t","SELECT m.label
+FROM atom AS a
+JOIN molecule AS m ON a.molecule_id = m.molecule_id
+WHERE a.element = 'h'
+GROUP BY m.label
+ORDER BY COUNT(*) DESC
+LIMIT 1",1443.388,9.173,292.085,1141.872,0.211,0.045,8742,6500,15242
+209,toxicology,simple,Chlorine is in what type of bond?,type of bond refers to bond_type; chlorine refers to element = 'cl',SELECT DISTINCT T1.bond_type FROM bond AS T1 INNER JOIN connected AS T2 ON T1.bond_id = T2.bond_id INNER JOIN atom AS T3 ON T2.atom_id = T3.atom_id WHERE T3.element = 'cl',"SELECT DISTINCT b.bond_type
+FROM atom a
+INNER JOIN connected c ON a.atom_id = c.atom_id
+INNER JOIN bond b ON c.bond_id = b.bond_id
+WHERE a.element = 'cl'",1282.464,14.306,304.401,963.134,0.365,0.259,9504,6643,16147
+210,toxicology,simple,What atoms are connected in single type bonds?,single type bond refers to bond_type = '-';,"SELECT T2.atom_id, T2.atom_id2 FROM bond AS T1 INNER JOIN connected AS T2 ON T1.bond_id = T2.bond_id WHERE T1.bond_type = '-'","SELECT c.atom_id, c.atom_id2
+FROM bond b
+JOIN connected c ON b.bond_id = c.bond_id
+WHERE b.bond_type = '-'",1695.373,13.89,362.492,1317.278,0.605,1.108,10133,6719,16852
+211,toxicology,simple,Indicate which atoms are connected in non-carcinogenic type molecules.,label = '-' means molecules are non-carcinogenic,SELECT DISTINCT T1.atom_id FROM atom AS T1 INNER JOIN molecule AS T2 ON T1.molecule_id = T2.molecule_id INNER JOIN connected AS T3 ON T1.atom_id = T3.atom_id WHERE T2.label = '-',"SELECT c.atom_id, c.atom_id2
+FROM molecule m
+INNER JOIN atom a ON m.molecule_id = a.molecule_id
+INNER JOIN connected c ON a.atom_id = c.atom_id
+WHERE m.label = '-'",2088.923,18.489,360.623,1707.732,0.807,1.272,9290,7325,16615
+212,toxicology,challenging,Which element is the least numerous in non-carcinogenic molecules?,label = '-' means molecules are non-carcinogenic; least numerous refers to MIN(COUNT(element));,"SELECT T.element FROM (SELECT T1.element, COUNT(DISTINCT T1.molecule_id) FROM atom AS T1 INNER JOIN molecule AS T2 ON T1.molecule_id = T2.molecule_id WHERE T2.label = '-' GROUP BY T1.element ORDER BY COUNT(DISTINCT T1.molecule_id) ASC LIMIT 1) t","SELECT element
+FROM molecule m
+INNER JOIN atom a ON m.molecule_id = a.molecule_id
+WHERE m.label = '-'
+GROUP BY element
+ORDER BY COUNT(element) ASC
+LIMIT 1",1499.131,15.255,333.888,1149.11,0.839,0.039,8952,6169,15121
+213,toxicology,moderate,What type of bond is there between the atoms TR004_8 and TR004_20?,type of bond refers to bond_type; between the atoms TR004_8 and TR004_20 refers to atom_id = 'TR004_8' AND atom_id2 = 'TR004_20' OR another way around,SELECT T1.bond_type FROM bond AS T1 INNER JOIN connected AS T2 ON T1.bond_id = T2.bond_id WHERE T2.atom_id = 'TR004_8' AND T2.atom_id2 = 'TR004_20' OR T2.atom_id2 = 'TR004_8' AND T2.atom_id = 'TR004_20',"SELECT bond.bond_type
+FROM connected
+INNER JOIN bond ON connected.bond_id = bond.bond_id
+WHERE (connected.atom_id = 'TR004_8' AND connected.atom_id2 = 'TR004_20') 
+   OR (connected.atom_id = 'TR004_20' AND connected.atom_id2 = 'TR004_8')",1638.438,18.177,322.081,1297.478,0.699,0.004,9407,7120,16527
+214,toxicology,simple,What type of label is not on molecules with atoms with tin?,tin refers to element ! = 'sn'; label = '+' mean molecules are carcinogenic; label = '-' means molecules are non-carcinogenic,SELECT DISTINCT T2.label FROM atom AS T1 INNER JOIN molecule AS T2 ON T1.molecule_id = T2.molecule_id WHERE T1.element != 'sn',"SELECT DISTINCT label FROM molecule WHERE label NOT IN (
+    SELECT DISTINCT m.label FROM molecule m INNER JOIN atom a ON m.molecule_id = a.molecule_id WHERE a.element = 'sn'
+)",2430.194,18.386,358.82,1839.583,213.357,0.048,9904,10419,20323
+215,toxicology,challenging,How many atoms with iodine and with sulfur type elements are there in single bond molecules?,with iodine element refer to element = 'i'; with sulfur element refers to element = 's'; single type bond refers to bond_type = '-'; Should consider the distinct atoms when counting;,"SELECT COUNT(DISTINCT CASE WHEN T1.element = 'i' THEN T1.atom_id ELSE NULL END) AS iodine_nums , COUNT(DISTINCT CASE WHEN T1.element = 's' THEN T1.atom_id ELSE NULL END) AS sulfur_nums FROM atom AS T1 INNER JOIN connected AS T2 ON T1.atom_id = T2.atom_id INNER JOIN bond AS T3 ON T2.bond_id = T3.bond_id WHERE T3.bond_type = '-'","SELECT COUNT(DISTINCT a.atom_id)
+FROM atom a
+JOIN molecule m ON a.molecule_id = m.molecule_id
+JOIN connected c ON a.atom_id = c.atom_id
+JOIN bond b ON c.bond_id = b.bond_id
+WHERE (a.element = 'i' OR a.element = 's')
+AND m.molecule_id IN (
+    SELECT molecule_id
+    FROM bond
+    GROUP BY molecule_id
+    HAVING COUNT(*) = SUM(CASE WHEN bond_type = '-' THEN 1 ELSE 0 END)
+)",9168.185,17.624,1307.516,7722.189,60.453,60.402,12522,9846,22368
+216,toxicology,simple,Identify all connected atoms with a triple bond.,triple bond refers to bond_type = '#';,"SELECT T2.atom_id, T2.atom_id2 FROM bond AS T1 INNER JOIN connected AS T2 ON T1.bond_id = T2.bond_id WHERE T1.bond_type = '#'","SELECT c.atom_id, c.atom_id2
+FROM connected c
+INNER JOIN bond b ON c.bond_id = b.bond_id
+WHERE b.bond_type = '#'",1636.787,16.409,288.476,1271.554,60.277,0.071,9007,5847,14854
+217,toxicology,simple,Identify all the atoms that are connected to the atoms of the TR181 molecule.,TR181 molecule refers to molecule_id = 'TR181',"SELECT T2.atom_id, T2.atom_id2 FROM atom AS T1 INNER JOIN connected AS T2 ON T2.atom_id = T1.atom_id WHERE T1.molecule_id = 'TR181'","SELECT DISTINCT c.atom_id2
+FROM atom a
+INNER JOIN connected c ON a.atom_id = c.atom_id
+WHERE a.molecule_id = 'TR181'",4644.878,16.811,1332.112,3235.702,60.156,0.097,9818,7703,17521
+218,toxicology,challenging,What percentage of carcinogenic-type molecules does not contain fluorine?,"label = '+' mean molecules are carcinogenic; contain fluorine refers to element = 'f'; percentage = DIVIDE(SUM(element = 'f') * 100, COUNT(molecule_id)) where label = '+'; Should consider the distinct atoms when counting;",SELECT CAST(COUNT(DISTINCT CASE WHEN T1.element <> 'f' THEN T2.molecule_id ELSE NULL END) AS REAL) * 100 / COUNT(DISTINCT T2.molecule_id) FROM atom AS T1 INNER JOIN molecule AS T2 ON T1.molecule_id = T2.molecule_id WHERE T2.label = '+',"SELECT ((SELECT COUNT(*) FROM molecule WHERE label = '+') - 
+        (SELECT COUNT(DISTINCT m.molecule_id) FROM molecule m INNER JOIN atom a ON m.molecule_id = a.molecule_id WHERE m.label = '+' AND a.element = 'f')) * 100.0 / 
+       (SELECT COUNT(*) FROM molecule WHERE label = '+') AS percentage",8828.99,24.367,493.954,7963.538,346.813,0.318,14223,11165,25388
+219,toxicology,challenging,What is the percentage of carcinogenic molecules in triple type bonds?,"label = '+' mean molecules are carcinogenic; triple bond refers to bond_type = '#'; percentage = DIVIDE(SUM(bond_type = '#') * 100, COUNT(bond_id)) as percent where label = '+'",SELECT CAST(COUNT(DISTINCT CASE WHEN T2.label = '+' THEN T2.molecule_id ELSE NULL END) AS REAL) * 100 / COUNT(DISTINCT T2.molecule_id) FROM atom AS T1 INNER JOIN molecule AS T2 ON T1.molecule_id = T2.molecule_id INNER JOIN bond AS T3 ON T2.molecule_id = T3.molecule_id WHERE T3.bond_type = '#',"SELECT CAST(SUM(CASE WHEN b.bond_type = '#' THEN 1 ELSE 0 END) AS FLOAT) * 100 / COUNT(b.bond_id) AS percent
+FROM molecule m
+INNER JOIN bond b ON m.molecule_id = b.molecule_id
+WHERE m.label = '+'",2003.392,19.468,394.044,1449.386,140.443,0.051,10349,7062,17411
+220,toxicology,challenging,Please list top three elements of the toxicology of the molecule TR000 in alphabetical order.,TR000 is the molecule id;,SELECT DISTINCT T.element FROM atom AS T WHERE T.molecule_id = 'TR000' ORDER BY T.element LIMIT 3,SELECT element FROM atom WHERE molecule_id = 'TR000' AND element IS NOT NULL ORDER BY element LIMIT 3,2196.468,14.572,379.493,1581.413,220.983,0.008,13014,5858,18872
+221,toxicology,simple,What are the atoms that are bonded in the molecule TR001 with the bond ID of TR001_2_6?,TR001 is the molecule id; TR001_2_6 is the bond id,"SELECT SUBSTR(T.bond_id, 1, 7) AS atom_id1 , T.molecule_id || SUBSTR(T.bond_id, 8, 2) AS atom_id2 FROM bond AS T WHERE T.molecule_id = 'TR001' AND T.bond_id = 'TR001_2_6'","SELECT c.atom_id, c.atom_id2
+FROM connected c
+INNER JOIN atom a1 ON c.atom_id = a1.atom_id
+INNER JOIN atom a2 ON c.atom_id2 = a2.atom_id
+WHERE c.bond_id = 'TR001_2_6' 
+AND a1.molecule_id = 'TR001' 
+AND a2.molecule_id = 'TR001'",4342.053,22.615,520.1,3646.543,152.77,0.024,10267,7512,17779
+222,toxicology,moderate,What is the difference between the number of molecules that are carcinogenic and those that are not?,"label = '+' means molecules are carcinogenic; label = '-' means molecules are non-carcinogenic; difference = SUBTRACT(SUM(label = '+'), SUM(label = '-'))",SELECT COUNT(CASE WHEN T.label = '+' THEN T.molecule_id ELSE NULL END) - COUNT(CASE WHEN T.label = '-' THEN T.molecule_id ELSE NULL END) AS diff_car_notcar FROM molecule t,SELECT (SUM(CASE WHEN label = '+' THEN 1 ELSE 0 END)) - (SUM(CASE WHEN label = '-' THEN 1 ELSE 0 END)) AS difference FROM molecule;,1103.654,23.35,182.504,745.092,152.706,0.002,7692,5306,12998
+223,toxicology,simple,What are the atom IDs of the bond TR000_2_5?,TR000_2_5 is the bond id,SELECT T.atom_id FROM connected AS T WHERE T.bond_id = 'TR000_2_5',"SELECT atom_id, atom_id2 
+FROM connected 
+WHERE bond_id = 'TR000_2_5'",1408.525,15.655,271.845,968.401,152.618,0.006,8789,5431,14220
+224,toxicology,simple,What are the bond IDs that have the same atom ID 2 of TR000_2?,TR000_2 is the atom id; atom ID 2 refers to atom_id2,SELECT T.bond_id FROM connected AS T WHERE T.atom_id2 = 'TR000_2',SELECT bond_id FROM connected WHERE atom_id2 = 'TR000_2',1326.621,21.469,280.884,951.983,72.283,0.002,8863,4629,13492
+225,toxicology,simple,Please list top five molecules that have double bonds in alphabetical order.,double bond refers to bond_type = ' = ';,SELECT DISTINCT T.molecule_id FROM bond AS T WHERE T.bond_type = '=' ORDER BY T.molecule_id LIMIT 5,"SELECT DISTINCT m.molecule_id
+FROM bond b
+INNER JOIN molecule m ON b.molecule_id = m.molecule_id
+WHERE b.bond_type = '='
+ORDER BY m.molecule_id
+LIMIT 5",1165.623,20.743,373.719,571.563,139.965,59.633,11574,6955,18529
+226,toxicology,moderate,What is the percentage of double bonds in the molecule TR008? Please provide your answer as a percentage with five decimal places.,"double bond refers to bond_type = '='; TR008 is the molecule id; percentage = DIVIDE(SUM(bond_type = '='), COUNT(bond_id)) as percent where molecule_id = 'TR008'","SELECT ROUND(CAST(COUNT(CASE WHEN T.bond_type = '=' THEN T.bond_id ELSE NULL END) AS REAL) * 100 / COUNT(T.bond_id),5) FROM bond AS T WHERE T.molecule_id = 'TR008'","SELECT ROUND((COUNT(CASE WHEN bond_type = '=' THEN 1 END) * 100.0 / COUNT(*)), 5) AS percentage
+FROM bond
+WHERE molecule_id = 'TR008'",837.04,18.581,296.955,510.343,11.141,0.02,10288,6236,16524
+227,toxicology,simple,What is the percentage of molecules that are carcinogenic? Please provide your answer as a percentage with three decimal places.,"label = '+' mean molecules are carcinogenic; percentage = DIVIDE(SUM(label = '+'), COUNT(molecule_id)) as percent","SELECT ROUND(CAST(COUNT(CASE WHEN T.label = '+' THEN T.molecule_id ELSE NULL END) AS REAL) * 100 / COUNT(T.molecule_id),3) FROM molecule t","SELECT ROUND((SUM(CASE WHEN label = '+' THEN 1 ELSE 0 END) * 100.0) / COUNT(*), 3) AS percentage
+FROM molecule",940.668,22.483,297.565,609.469,11.144,0.007,8994,5346,14340
+228,toxicology,moderate,How much of the hydrogen in molecule TR206 is accounted for? Please provide your answer as a percentage with four decimal places.,"hydrogen refers to element = 'h'; TR206 is the molecule id; percentage = DIVIDE(SUM(element = 'h'), COUNT(atom_id)) as percent where molecule_id = 'TR206'","SELECT ROUND(CAST(COUNT(CASE WHEN T.element = 'h' THEN T.atom_id ELSE NULL END) AS REAL) * 100 / COUNT(T.atom_id),4) FROM atom AS T WHERE T.molecule_id = 'TR206'","SELECT ROUND((SUM(CASE WHEN element = 'h' THEN 1 ELSE 0 END) * 100.0 / COUNT(*)), 4) AS percentage
+FROM atom
+WHERE molecule_id = 'TR206'",1073.01,29.202,318.636,714.001,11.151,0.02,10612,6376,16988
+229,toxicology,simple,What is the type of bond that molecule TR000 has when involved in any bonds?,type of bond refers to bond_type; TR000 is the molecule id,SELECT DISTINCT T.bond_type FROM bond AS T WHERE T.molecule_id = 'TR000',SELECT bond_type FROM bond WHERE molecule_id = 'TR000',938.232,16.213,207.391,703.465,11.156,0.008,8930,5677,14607
+230,toxicology,challenging,What are the elements of the toxicology and label of molecule TR060?,TR060 is the molecule id; ,"SELECT DISTINCT T1.element, T2.label FROM atom AS T1 INNER JOIN molecule AS T2 ON T1.molecule_id = T2.molecule_id WHERE T2.molecule_id = 'TR060'","SELECT atom.element, molecule.label 
+FROM atom 
+INNER JOIN molecule ON atom.molecule_id = molecule.molecule_id 
+WHERE molecule.molecule_id = 'TR060'",3336.827,18.044,231.726,3086.982,0.051,0.024,10316,6667,16983
+231,toxicology,challenging,Which bond type accounted for the majority of the bonds found in molecule TR010 and state whether or not this molecule is carcinogenic?,TR010 is the molecule id; majority of the bond found refers to MAX(COUNT(bond_type)); ,"SELECT T.bond_type FROM ( SELECT T1.bond_type, COUNT(T1.molecule_id) FROM bond AS T1  WHERE T1.molecule_id = 'TR010' GROUP BY T1.bond_type ORDER BY COUNT(T1.molecule_id) DESC LIMIT 1 ) AS T","SELECT 
+    (SELECT bond_type 
+     FROM bond 
+     WHERE molecule_id = 'TR010' 
+     GROUP BY bond_type 
+     ORDER BY COUNT(*) DESC 
+     LIMIT 1) AS majority_bond_type,
+    (SELECT label 
+     FROM molecule 
+     WHERE molecule_id = 'TR010') AS carcinogenic_status",3578.186,17.626,349.073,3211.419,0.057,0.011,10295,8114,18409
+232,toxicology,moderate,Please list top three molecules that have single bonds between two atoms and are not carcinogenic in alphabetical order.,label = '-' means molecules are not carcinogenic; single type bond refers to bond_type = '-'; list top three molecules refers to return molecule_id and order by molecule_id;,SELECT DISTINCT T2.molecule_id FROM bond AS T1 INNER JOIN molecule AS T2 ON T1.molecule_id = T2.molecule_id WHERE T1.bond_type = '-' AND T2.label = '-' ORDER BY T2.molecule_id LIMIT 3,"SELECT molecule.molecule_id
+FROM molecule
+INNER JOIN bond ON molecule.molecule_id = bond.molecule_id
+WHERE molecule.label = '-' AND bond.bond_type = '-'
+ORDER BY molecule.molecule_id
+LIMIT 3",1340.19,19.12,349.009,891.148,80.87,0.044,9784,6945,16729
+233,toxicology,simple,Please list top two bonds that happened with the molecule TR006 in alphabetical order.,TR006 is the molecule id,SELECT DISTINCT T2.bond_id FROM atom AS T1 INNER JOIN connected AS T2 ON T1.atom_id = T2.atom_id WHERE T1.molecule_id = 'TR006' ORDER BY T2.bond_id LIMIT 2,"SELECT bond_id
+FROM bond
+WHERE molecule_id = 'TR006'
+ORDER BY bond_id ASC
+LIMIT 2",1264.586,18.735,305.192,838.779,101.875,0.005,11684,5770,17454
+234,toxicology,moderate,How many bonds which involved atom 12 does molecule TR009 have?,TR009 is the molecule id;  involved atom 12 refers to atom_id = 'TR009_12' or atom_id2 = 'TR009_12',SELECT COUNT(T2.bond_id) FROM bond AS T1 INNER JOIN connected AS T2 ON T1.bond_id = T2.bond_id WHERE T1.molecule_id = 'TR009' AND T2.atom_id = T1.molecule_id || '_1' AND T2.atom_id2 = T1.molecule_id || '_2',"SELECT COUNT(*) 
+FROM connected c
+INNER JOIN bond b ON c.bond_id = b.bond_id
+WHERE (c.atom_id = 'TR009_12' OR c.atom_id2 = 'TR009_12') 
+AND b.molecule_id = 'TR009'",1148.842,20.66,383.393,690.545,54.226,0.018,10052,7913,17965
+235,toxicology,simple,How many molecules are carcinogenic and have the bromine element?,label = '+' mean molecules are carcinogenic; have bromine element refers to element = 'br',SELECT COUNT(DISTINCT T2.molecule_id) FROM atom AS T1 INNER JOIN molecule AS T2 ON T1.molecule_id = T2.molecule_id WHERE T2.label = '+' AND T1.element = 'br',"SELECT COUNT(*) 
+FROM molecule m
+INNER JOIN atom a ON m.molecule_id = a.molecule_id
+WHERE m.label = '+' 
+  AND a.element = 'br';",1069.462,16.334,334.811,652.374,54.221,11.721,10958,6407,17365
+236,toxicology,moderate,What are the bond type and the atoms of the bond ID of TR001_6_9?,atoms refer to atom_id or atom_id2,"SELECT T1.bond_type, T2.atom_id, T2.atom_id2 FROM bond AS T1 INNER JOIN connected AS T2 ON T1.bond_id = T2.bond_id WHERE T2.bond_id = 'TR001_6_9'","SELECT b.bond_type, c.atom_id, c.atom_id2
+FROM bond b
+INNER JOIN connected c ON b.bond_id = c.bond_id
+WHERE b.bond_id = 'TR001_6_9'",989.596,17.427,385.214,586.896,0.022,0.036,9004,6439,15443
+237,toxicology,moderate,Which molecule does the atom TR001_10 belong to? Please state whether this molecule is carcinogenic or not.,TR001_10 is the atom id; label = '+' mean molecules are carcinogenic,"SELECT T2.molecule_id , IIF(T2.label = '+', 'YES', 'NO') AS flag_carcinogenic FROM atom AS T1 INNER JOIN molecule AS T2 ON T1.molecule_id = T2.molecule_id WHERE T1.atom_id = 'TR001_10'","SELECT a.molecule_id, m.label
+FROM atom a
+INNER JOIN molecule m ON a.molecule_id = m.molecule_id
+WHERE a.atom_id = 'TR001_10'",938.638,14.793,332.075,591.745,0.019,0.005,9017,6343,15360
+238,toxicology,simple,How many molecules have a triple bond type?,triple bond refers to bond_type = '#';,SELECT COUNT(DISTINCT T.molecule_id) FROM bond AS T WHERE T.bond_type = '#',SELECT COUNT(DISTINCT molecule_id) FROM bond WHERE bond_type = '#',784.097,13.357,277.739,492.98,0.012,0.009,8186,4841,13027
+239,toxicology,simple,How many connections does the atom 19 have?,connections refers to bond_id; atom 19 refers to atom_id like 'TR%_19';,"SELECT COUNT(T.bond_id) FROM connected AS T WHERE SUBSTR(T.atom_id, -2) = '19'","SELECT COUNT(*) 
+FROM connected c
+WHERE c.atom_id LIKE '%_19' OR c.atom_id2 LIKE '%_19'",1423.169,14.683,540.63,867.75,0.044,0.062,8970,7063,16033
+240,toxicology,challenging,"List all the elements of the toxicology of the molecule ""TR004"".",TR004 is the molecule id;,SELECT DISTINCT T.element FROM atom AS T WHERE T.molecule_id = 'TR004',SELECT DISTINCT element FROM atom WHERE molecule_id = 'TR004',817.021,13.899,246.203,556.868,0.041,0.009,10143,5464,15607
+241,toxicology,simple,How many of the molecules are not carcinogenic?,label = '-' means molecules are non-carcinogenic,SELECT COUNT(T.molecule_id) FROM molecule AS T WHERE T.label = '-',SELECT COUNT(*) FROM molecule WHERE label = '-',808.492,15.968,268.522,523.992,0.006,0.003,8375,3897,12272
+242,toxicology,moderate,"Among all the atoms from 21 to 25, list all the molecules that are carcinogenic.","atoms from 21 to 25 refers to SUBSTR(atom_id, 7, 2) between '21' and '25'; label = '+' mean molecules are carcinogenic","SELECT DISTINCT T2.molecule_id FROM atom AS T1 INNER JOIN molecule AS T2 ON T1.molecule_id = T2.molecule_id WHERE SUBSTR(T1.atom_id, -2) BETWEEN '21' AND '25' AND T2.label = '+'","SELECT DISTINCT m.molecule_id
+FROM atom a
+INNER JOIN molecule m ON a.molecule_id = m.molecule_id
+WHERE SUBSTR(a.atom_id, 7, 2) BETWEEN '21' AND '25'
+AND m.label = '+'",928.419,15.182,315.079,598.098,0.023,0.037,8403,6546,14949
+243,toxicology,moderate,What are the bonds that have phosphorus and nitrogen as their atom elements?,have phosphorus as atom elements refers to element = 'p'; have nitrogen as atom elements refers to element = 'n',SELECT T2.bond_id FROM atom AS T1 INNER JOIN connected AS T2 ON T1.atom_id = T2.atom_id WHERE T2.bond_id IN ( SELECT T3.bond_id FROM connected AS T3 INNER JOIN atom AS T4 ON T3.atom_id = T4.atom_id WHERE T4.element = 'p' ) AND T1.element = 'n',"SELECT DISTINCT c.bond_id
+FROM connected c
+JOIN atom a1 ON c.atom_id = a1.atom_id
+JOIN atom a2 ON c.atom_id2 = a2.atom_id
+WHERE (a1.element = 'p' AND a2.element = 'n') OR (a1.element = 'n' AND a2.element = 'p')",929.682,14.139,399.229,515.99,0.171,0.152,9625,8007,17632
+244,toxicology,moderate,Is the molecule with the most double bonds carcinogenic?,double bond refers to bond_type = ' = '; label = '+' mean molecules are carcinogenic,"SELECT T1.label FROM molecule AS T1 INNER JOIN ( SELECT T.molecule_id, COUNT(T.bond_type) FROM bond AS T WHERE T.bond_type = '=' GROUP BY T.molecule_id ORDER BY COUNT(T.bond_type) DESC LIMIT 1 ) AS T2 ON T1.molecule_id = T2.molecule_id","SELECT m.label 
+FROM bond b 
+JOIN molecule m ON b.molecule_id = m.molecule_id 
+WHERE b.bond_type = '=' 
+GROUP BY m.molecule_id, m.label 
+ORDER BY COUNT(*) DESC 
+LIMIT 1",1140.114,12.401,337.685,789.832,0.168,0.028,8688,6688,15376
+245,toxicology,moderate,What is the average number of bonds the atoms with the element iodine have?,"atoms with the element iodine refers to element = 'i'; average = DIVIDE(COUND(bond_id), COUNT(atom_id)) where element = 'i'",SELECT CAST(COUNT(T2.bond_id) AS REAL) / COUNT(T1.atom_id) FROM atom AS T1 INNER JOIN connected AS T2 ON T1.atom_id = T2.atom_id WHERE T1.element = 'i',"SELECT AVG(bond_count) AS average_bonds
+FROM (
+    SELECT a.atom_id, COUNT(c.bond_id) AS bond_count
+    FROM atom a
+    INNER JOIN connected c ON a.atom_id = c.atom_id
+    WHERE a.element = 'i'
+    GROUP BY a.atom_id
+) AS atom_bond_counts",2707.651,9.201,397.294,2300.854,0.144,0.158,9572,9695,19267
+246,toxicology,moderate,List the bond type and the bond ID of the atom 45.,"bond ID of atom 45 refers to SUBSTR(atom_id, 7, 2) + 0 = 45; double bond refers to bond_type = ' = '; single bond refers to bond_type = '-'; triple bond refers to bond_type = '#';","SELECT T1.bond_type, T1.bond_id FROM bond AS T1 INNER JOIN connected AS T2 ON T1.bond_id = T2.bond_id WHERE SUBSTR(T2.atom_id, 7, 2) = '45'","SELECT DISTINCT b.bond_type, b.bond_id
+FROM atom a
+INNER JOIN connected c ON a.atom_id = c.atom_id OR a.atom_id = c.atom_id2
+INNER JOIN bond b ON c.bond_id = b.bond_id
+WHERE SUBSTR(a.atom_id, 7, 2) = '45'",1588.651,13.007,437.342,1137.803,0.312,0.187,9303,8138,17441
+247,toxicology,challenging,List all the elements of atoms that can not bond with any other atoms., atoms cannot bond with other atoms means atom_id NOT in connected table;,SELECT DISTINCT T.element FROM atom AS T WHERE T.element NOT IN ( SELECT DISTINCT T1.element FROM atom AS T1 INNER JOIN connected AS T2 ON T1.atom_id = T2.atom_id ),SELECT DISTINCT atom.element FROM atom LEFT JOIN connected ON atom.atom_id = connected.atom_id WHERE connected.atom_id IS NULL,2013.386,7.333,345.595,1596.046,33.854,30.558,8657,8125,16782
+248,toxicology,simple,"What are the atoms of the triple bond with the molecule ""TR041""?",TR041 is the molecule id; triple bond refers to bond_type = '#';,"SELECT T2.atom_id, T2.atom_id2 FROM atom AS T1 INNER JOIN connected AS T2 ON T1.atom_id = T2.atom_id INNER JOIN bond AS T3 ON T2.bond_id = T3.bond_id WHERE T3.bond_type = '#' AND T3.molecule_id = 'TR041'","SELECT DISTINCT c.atom_id, c.atom_id2
+FROM bond b
+INNER JOIN connected c ON b.bond_id = c.bond_id
+WHERE b.molecule_id = 'TR041' AND b.bond_type = '#'",1605.335,6.717,341.262,1254.936,2.3,0.12,10468,8659,19127
+249,toxicology,challenging,What are the elements of the atoms of TR144_8_19?,TR144_8_19 is the bond id; ,SELECT T2.element FROM connected AS T1 INNER JOIN atom AS T2 ON T1.atom_id = T2.atom_id WHERE T1.bond_id = 'TR144_8_19',"SELECT a1.element AS element1, a2.element AS element2
+FROM connected c
+JOIN atom a1 ON c.atom_id = a1.atom_id
+JOIN atom a2 ON c.atom_id2 = a2.atom_id
+WHERE c.bond_id = 'TR144_8_19'",1182.213,4.736,310.37,866.867,0.228,0.012,9500,6919,16419

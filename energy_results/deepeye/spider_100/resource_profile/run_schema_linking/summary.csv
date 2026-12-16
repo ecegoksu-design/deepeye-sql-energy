@@ -1,0 +1,2 @@
+phase,samples,duration_s,process_memory_gb_avg,process_memory_gb_max,system_memory_gb_avg,system_memory_gb_max,system_cpu_percent_avg,system_cpu_percent_max,process_cpu_percent_avg,process_cpu_percent_max,gpu_util_percent_avg,gpu_util_percent_max,gpu_mem_used_gb_avg,gpu_mem_used_gb_max,gpu_power_w_avg,gpu_power_w_max
+run_schema_linking,28972,5897.187752246857,0.23867677401298154,0.2523307800292969,42.76643712129215,43.638790130615234,12.243317686041696,22.4,2.720478392931106,120.0,99.92081147314649,100.0,241.60912732012807,241.609375,954.453980394864,1049.47

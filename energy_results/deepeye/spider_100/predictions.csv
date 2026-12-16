@@ -1,0 +1,420 @@
+question_id,database_id,difficulty,question,evidence,gold_sql,predicted_sql,total_time_s,value_retrieval_time_s,schema_linking_time_s,sql_generation_time_s,sql_revision_time_s,sql_selection_time_s,prompt_tokens,completion_tokens,total_tokens
+0,soccer_3,,How many clubs are there?,,SELECT count(*) FROM club,SELECT COUNT(*) FROM club;,269.76,20.309,155.059,94.36,0.013,0.02,5572,3163,8735
+1,soccer_3,,Count the number of clubs.,,SELECT count(*) FROM club,SELECT COUNT(*) FROM club;,251.362,20.296,122.896,108.145,0.009,0.016,5572,3267,8839
+2,soccer_3,,List the name of clubs in ascending alphabetical order.,,SELECT Name FROM club ORDER BY Name ASC,SELECT `Name` FROM `club` ORDER BY `Name` ASC;,325.694,20.773,180.477,124.407,0.011,0.026,5661,3681,9342
+3,soccer_3,,"What are the names of clubs, ordered alphabetically?",,SELECT Name FROM club ORDER BY Name ASC,SELECT Name FROM club ORDER BY Name,506.611,21.008,276.951,208.604,0.015,0.033,5667,3502,9169
+4,soccer_3,,What are the managers and captains of clubs?,,"SELECT Manager ,  Captain FROM club","SELECT Manager, Captain FROM club;",636.884,21.027,290.084,325.72,0.032,0.02,6009,3625,9634
+5,soccer_3,,Return the managers and captains of all clubs.,,"SELECT Manager ,  Captain FROM club","SELECT Manager, Captain FROM club;",396.206,21.038,144.352,230.759,0.027,0.029,6009,3788,9797
+6,soccer_3,,"List the name of clubs whose manufacturer is not ""Nike""",,"SELECT Name FROM club WHERE Manufacturer != ""Nike""",SELECT Name FROM club WHERE Manufacturer != 'Nike',545.301,20.858,257.461,266.927,0.034,0.02,5855,3794,9649
+7,soccer_3,,What are the names of clubs who do not have the manufacturer Nike?,,"SELECT Name FROM club WHERE Manufacturer != ""Nike""",SELECT Name FROM club WHERE Manufacturer != 'Nike',611.327,20.974,244.828,345.447,0.031,0.046,5863,4377,10240
+8,soccer_3,,What are the names of players in ascending order of wins count?,,SELECT Name FROM player ORDER BY Wins_count ASC,SELECT Name FROM player ORDER BY Wins_count ASC;,517.406,7.684,222.232,287.456,0.025,0.009,5825,4042,9867
+9,soccer_3,,"Return the names of players in order of count of wins, ascending.",,SELECT Name FROM player ORDER BY Wins_count ASC,SELECT Name FROM player ORDER BY Wins_count ASC,543.73,7.98,231.635,304.072,0.022,0.021,5827,4093,9920
+10,soccer_3,,What is the name of the player with the highest earnings?,,SELECT Name FROM player ORDER BY Earnings DESC LIMIT 1,SELECT Name FROM player ORDER BY Earnings DESC LIMIT 1;,597.224,6.833,249.705,340.645,0.028,0.014,5915,4031,9946
+11,soccer_3,,Return the name of the player who earns the most money.,,SELECT Name FROM player ORDER BY Earnings DESC LIMIT 1,SELECT Name FROM player ORDER BY Earnings DESC LIMIT 1,610.742,7.342,255.305,348.061,0.028,0.006,5909,4356,10265
+12,soccer_3,,What are the distinct countries of players with earnings higher than 1200000?,,SELECT DISTINCT Country FROM player WHERE Earnings  >  1200000,"SELECT DISTINCT Country 
+FROM player 
+WHERE Earnings > 1200000",573.434,13.423,243.467,316.519,0.014,0.012,6143,4493,10636
+13,soccer_3,,From which countries are players who make more than 1200000 from?,,SELECT DISTINCT Country FROM player WHERE Earnings  >  1200000,SELECT Country FROM player WHERE Earnings > 1200000,649.19,10.515,272.709,365.931,0.02,0.016,6019,5032,11051
+14,soccer_3,,What is the country of the player with the highest earnings among players that have more than 2 win counts?,,SELECT Country FROM player WHERE Wins_count  >  2 ORDER BY Earnings DESC LIMIT 1,"SELECT Country
+FROM player
+WHERE Wins_count > 2
+ORDER BY Earnings DESC
+LIMIT 1",625.856,8.329,278.231,339.269,0.017,0.01,6123,4860,10983
+15,soccer_3,,"Of players who have more than 2 wins, what is the country of the player who makes the most?",,SELECT Country FROM player WHERE Wins_count  >  2 ORDER BY Earnings DESC LIMIT 1,SELECT Country FROM player WHERE Wins_count > 2 ORDER BY Earnings DESC LIMIT 1,716.687,12.026,290.536,414.101,0.014,0.009,6151,5182,11333
+16,soccer_3,,Show names of players and names of clubs they are in.,,"SELECT T2.Name ,  T1.Name FROM club AS T1 JOIN player AS T2 ON T1.Club_ID  =  T2.Club_ID","SELECT player.Name AS Player_Name, club.Name AS Club_Name
+FROM player
+JOIN club ON player.Club_ID = club.Club_ID;",666.859,9.007,247.373,410.43,0.02,0.029,6289,4856,11145
+17,soccer_3,,What are the names of players and the corresponding clubs that they are in?,,"SELECT T2.Name ,  T1.Name FROM club AS T1 JOIN player AS T2 ON T1.Club_ID  =  T2.Club_ID","SELECT p.Name AS Player_Name, c.Name AS Club_Name
+FROM player AS p
+JOIN club AS c ON p.Club_ID = c.Club_ID;",695.821,9.026,279.758,406.986,0.027,0.024,6391,5184,11575
+18,soccer_3,,Show names of clubs that have players with more than 2 win counts.,,SELECT T1.Name FROM club AS T1 JOIN player AS T2 ON T1.Club_ID  =  T2.Club_ID WHERE T2.Wins_count  >  2,"SELECT DISTINCT c.Name
+FROM player p
+JOIN club c ON p.Club_ID = c.Club_ID
+WHERE p.Wins_count > 2",791.446,12.441,329.444,449.505,0.035,0.021,6507,5767,12274
+19,soccer_3,,What are the names of clubs that have players who have won more than twice?,,SELECT T1.Name FROM club AS T1 JOIN player AS T2 ON T1.Club_ID  =  T2.Club_ID WHERE T2.Wins_count  >  2,"SELECT DISTINCT c.Name 
+FROM player p 
+INNER JOIN club c ON p.Club_ID = c.Club_ID 
+WHERE p.Wins_count > 2",697.893,11.629,267.25,418.895,0.035,0.083,6517,5425,11942
+20,soccer_3,,"Show names of players from the club with manager ""Sam Allardyce"".",,"SELECT T2.Name FROM club AS T1 JOIN player AS T2 ON T1.Club_ID  =  T2.Club_ID WHERE T1.Manager  =  ""Sam Allardyce""","SELECT player.Name
+FROM player
+JOIN club ON player.Club_ID = club.Club_ID
+WHERE club.Manager = 'Sam Allardyce'",713.82,10.864,257.101,445.789,0.032,0.033,6492,5201,11693
+21,soccer_3,,What are the names of players from the club managed by Sam Allardyce?,,"SELECT T2.Name FROM club AS T1 JOIN player AS T2 ON T1.Club_ID  =  T2.Club_ID WHERE T1.Manager  =  ""Sam Allardyce""","SELECT p.""Name""
+FROM ""player"" AS p
+JOIN ""club"" AS c ON p.""Club_ID"" = c.""Club_ID""
+WHERE c.""Manager"" = 'Sam Allardyce'",736.713,8.997,294.942,432.714,0.033,0.027,6584,5415,11999
+22,soccer_3,,Show names of clubs in descending order of average earnings of players belonging.,,SELECT T1.Name FROM club AS T1 JOIN player AS T2 ON T1.Club_ID  =  T2.Club_ID GROUP BY T1.Club_ID ORDER BY avg(T2.Earnings) DESC,"SELECT club.Name 
+FROM club 
+JOIN player ON club.Club_ID = player.Club_ID 
+GROUP BY club.Club_ID, club.Name 
+ORDER BY AVG(player.Earnings) DESC",742.98,10.91,259.198,472.789,0.046,0.036,6351,5669,12020
+23,soccer_3,,"What are the names of clubs, ordered descending by the average earnings of players within each?",,SELECT T1.Name FROM club AS T1 JOIN player AS T2 ON T1.Club_ID  =  T2.Club_ID GROUP BY T1.Club_ID ORDER BY avg(T2.Earnings) DESC,"SELECT c.Name
+FROM club AS c
+JOIN player AS p ON c.Club_ID = p.Club_ID
+GROUP BY c.Club_ID, c.Name
+ORDER BY AVG(p.Earnings) DESC",753.135,6.986,318.324,427.73,0.05,0.045,6393,5677,12070
+24,soccer_3,,Show different manufacturers and the number of clubs they are associated with.,,"SELECT Manufacturer ,  COUNT(*) FROM club GROUP BY Manufacturer","SELECT Manufacturer, COUNT(*) AS club_count
+FROM club
+GROUP BY Manufacturer;",718.318,7.257,283.936,427.042,0.053,0.029,5746,4311,10057
+25,soccer_3,,How many clubs use each manufacturer?,,"SELECT Manufacturer ,  COUNT(*) FROM club GROUP BY Manufacturer","SELECT Manufacturer, COUNT(*) AS club_count FROM club GROUP BY Manufacturer",724.715,7.377,258.959,458.301,0.049,0.029,5826,4373,10199
+26,soccer_3,,Please show the most common manufacturer of clubs.,,SELECT Manufacturer FROM club GROUP BY Manufacturer ORDER BY COUNT(*) DESC LIMIT 1,"SELECT ""Manufacturer""
+FROM ""club""
+GROUP BY ""Manufacturer""
+ORDER BY COUNT(*) DESC
+LIMIT 1",650.322,9.345,265.617,375.296,0.044,0.02,5736,4330,10066
+27,soccer_3,,Which manufacturer is most common among clubs?,,SELECT Manufacturer FROM club GROUP BY Manufacturer ORDER BY COUNT(*) DESC LIMIT 1,"SELECT Manufacturer
+FROM club
+GROUP BY Manufacturer
+ORDER BY COUNT(*) DESC
+LIMIT 1",603.481,9.418,206.16,387.837,0.043,0.025,5730,4333,10063
+28,soccer_3,,List the manufacturers that are associated with more than one club.,,SELECT Manufacturer FROM club GROUP BY Manufacturer HAVING COUNT(*)  >  1,"SELECT Manufacturer
+FROM club
+GROUP BY Manufacturer
+HAVING COUNT(*) > 1",683.037,9.3,259.036,414.591,0.052,0.058,5912,4397,10309
+29,soccer_3,,Which manufacturers work for more than 1 club?,,SELECT Manufacturer FROM club GROUP BY Manufacturer HAVING COUNT(*)  >  1,"SELECT Manufacturer
+FROM (
+    SELECT Manufacturer, COUNT(*) AS club_count
+    FROM club
+    GROUP BY Manufacturer
+) AS manufacturer_counts
+WHERE club_count > 1",618.541,9.197,224.026,385.2,0.063,0.055,5862,4637,10499
+30,soccer_3,,List the country that have more than one player.,,SELECT Country FROM player GROUP BY Country HAVING COUNT(*)  >  1,SELECT Country FROM player GROUP BY Country HAVING COUNT(*) > 1,614.268,9.485,235.89,368.836,0.04,0.017,5919,4629,10548
+31,soccer_3,,Which countries have produced more than one player?,,SELECT Country FROM player GROUP BY Country HAVING COUNT(*)  >  1,"SELECT Country
+FROM player
+GROUP BY Country
+HAVING COUNT(*) > 1",564.163,11.533,205.887,346.692,0.038,0.013,5843,4602,10445
+32,soccer_3,,List the name of clubs that do not have players.,,SELECT Name FROM club WHERE Club_ID NOT IN (SELECT Club_ID FROM player),"SELECT c.Name
+FROM club c
+LEFT JOIN player p ON c.Club_ID = p.Club_ID
+WHERE p.Club_ID IS NULL",630.923,9.699,214.135,407.031,0.032,0.026,6225,5180,11405
+33,soccer_3,,What are the names of clubs that do not have any players?,,SELECT Name FROM club WHERE Club_ID NOT IN (SELECT Club_ID FROM player),"SELECT c.Name
+FROM club AS c
+LEFT JOIN player AS p ON c.Club_ID = p.Club_ID
+WHERE p.Club_ID IS NULL",638.212,10.589,234.533,392.973,0.044,0.073,6295,5169,11464
+34,soccer_3,,Show the country of players with earnings more than 1400000 and players with earnings less than 1100000.,,SELECT Country FROM player WHERE Earnings  >  1400000 INTERSECT SELECT Country FROM player WHERE Earnings  <  1100000,"SELECT Country FROM player WHERE Earnings > 1400000
+UNION
+SELECT Country FROM player WHERE Earnings < 1100000",1372.6,17.662,611.325,743.543,0.045,0.025,6133,5311,11444
+35,soccer_3,,Which country has produced both players with earnings over 1400000 and players with earnings below 1100000?,,SELECT Country FROM player WHERE Earnings  >  1400000 INTERSECT SELECT Country FROM player WHERE Earnings  <  1100000,"SELECT p1.Country
+FROM (SELECT DISTINCT Country FROM player WHERE Earnings > 1400000) p1
+INNER JOIN 
+(SELECT DISTINCT Country FROM player WHERE Earnings < 1100000) p2
+ON p1.Country = p2.Country",1461.346,18.296,339.592,1103.404,0.043,0.011,6187,6874,13061
+36,soccer_3,,What is the number of distinct countries of all players?,,SELECT COUNT (DISTINCT Country) FROM player,SELECT COUNT(DISTINCT Country) FROM player,604.918,10.265,216.489,378.078,0.04,0.046,5673,3802,9475
+37,soccer_3,,How many different countries are players from?,,SELECT COUNT (DISTINCT Country) FROM player,SELECT COUNT(DISTINCT Country) FROM player,700.901,9.951,296.199,394.686,0.039,0.026,5653,3851,9504
+38,soccer_3,,"Show the earnings of players from country ""Australia"" or ""Zimbabwe"".",,"SELECT Earnings FROM player WHERE Country  =  ""Australia"" OR Country  =  ""Zimbabwe""",SELECT Earnings FROM player WHERE Country = 'Australia' OR Country = 'Zimbabwe',714.234,12.754,297.63,403.774,0.043,0.034,5983,4222,10205
+39,soccer_3,,What are the earnings of players from either of the countries of Australia or Zimbabwe?,,"SELECT Earnings FROM player WHERE Country  =  ""Australia"" OR Country  =  ""Zimbabwe""",SELECT Earnings FROM player WHERE Country = 'Australia' OR Country = 'Zimbabwe',773.16,10.312,313.231,449.547,0.046,0.024,6015,4522,10537
+40,e_commerce,,"List the id, first name and last name of the customers who both have placed more than 2 orders and have bought at least 3 items.",,"SELECT T1.customer_id ,  T1.customer_first_name ,  T1.customer_last_name FROM Customers AS T1 JOIN Orders AS T2 ON T1.customer_id  =  T2.customer_id GROUP BY T1.customer_id HAVING count(*)  >  2 INTERSECT SELECT T1.customer_id ,  T1.customer_first_name ,  T1.customer_last_name FROM Customers AS T1 JOIN Orders AS T2 ON T1.customer_id  =  T2.customer_id JOIN Order_items AS T3 ON T2.order_id  =  T3.order_id GROUP BY T1.customer_id HAVING count(*)  >= 3","SELECT 
+    Customers.customer_id,
+    Customers.customer_first_name,
+    Customers.customer_last_name
+FROM 
+    Customers
+    INNER JOIN Orders ON Customers.customer_id = Orders.customer_id
+    INNER JOIN Order_Items ON Orders.order_id = Order_Items.order_id
+GROUP BY 
+    Customers.customer_id,
+    Customers.customer_first_name,
+    Customers.customer_last_name
+HAVING 
+    COUNT(Orders.order_id) > 2
+    AND
+    COUNT(Order_Items.order_item_id) >= 3;",7579.289,19.562,4743.635,2341.878,474.16,0.054,15986,13423,29409
+41,e_commerce,,"What are the ids, first and last names of the customers who have ordered more than twice and have bought at least 3 items?",,"SELECT T1.customer_id ,  T1.customer_first_name ,  T1.customer_last_name FROM Customers AS T1 JOIN Orders AS T2 ON T1.customer_id  =  T2.customer_id GROUP BY T1.customer_id HAVING count(*)  >  2 INTERSECT SELECT T1.customer_id ,  T1.customer_first_name ,  T1.customer_last_name FROM Customers AS T1 JOIN Orders AS T2 ON T1.customer_id  =  T2.customer_id JOIN Order_items AS T3 ON T2.order_id  =  T3.order_id GROUP BY T1.customer_id HAVING count(*)  >= 3","SELECT 
+    c.customer_id,
+    c.customer_first_name,
+    c.customer_last_name
+FROM Customers AS c
+JOIN Orders AS o ON c.customer_id = o.customer_id
+JOIN Order_Items AS oi ON o.order_id = oi.order_id
+GROUP BY c.customer_id, c.customer_first_name, c.customer_last_name
+HAVING 
+    COUNT(o.order_id) > 2 
+    AND COUNT(oi.order_item_id) >= 3;",1692.066,16.753,684.028,577.045,414.171,0.068,16609,12744,29353
+42,e_commerce,,"For the orders with any produts, how many products does each orders contain ? List the order id, status and the number.",,"SELECT T1.order_id ,  T1.order_status_code ,  count(*) FROM Orders AS T1 JOIN Order_items AS T2 ON T1.order_id  =  T2.order_id GROUP BY T1.order_id","SELECT 
+    o.""order_id"",
+    o.""order_status_code"",
+    COUNT(oi.""order_item_id"") AS product_count
+FROM 
+    ""Orders"" o
+    INNER JOIN ""Order_Items"" oi ON o.""order_id"" = oi.""order_id""
+GROUP BY 
+    o.""order_id"",
+    o.""order_status_code""
+ORDER BY 
+    o.""order_id""",1131.749,10.777,380.547,490.851,249.444,0.131,9900,6325,16225
+43,e_commerce,,"For every order, how many products does it contain, and what are the orders' statuses and ids?",,"SELECT T1.order_id ,  T1.order_status_code ,  count(*) FROM Orders AS T1 JOIN Order_items AS T2 ON T1.order_id  =  T2.order_id GROUP BY T1.order_id","SELECT 
+    o.order_id,
+    o.order_status_code,
+    COUNT(oi.product_id) AS product_count
+FROM 
+    Orders o
+    INNER JOIN Order_Items oi
+        ON o.order_id = oi.order_id
+GROUP BY 
+    o.order_id,
+    o.order_status_code
+ORDER BY 
+    o.order_id;",1224.225,9.213,363.513,574.833,249.455,27.212,11013,6227,17240
+44,e_commerce,,List the dates of the orders which were placed at the earliest time or have more than 1 items.,,SELECT min(date_order_placed) FROM Orders UNION SELECT T1.date_order_placed FROM Orders AS T1 JOIN Order_items AS T2 ON T1.order_id  =  T2.order_id GROUP BY T1.order_id HAVING count(*)  >  1,"SELECT o.date_order_placed
+FROM Orders o
+JOIN Order_Items oi ON o.order_id = oi.order_id
+WHERE 
+    o.date_order_placed = (
+        SELECT date_order_placed 
+        FROM Orders 
+        ORDER BY date_order_placed ASC 
+        LIMIT 1
+    )
+    OR
+    o.order_id IN (
+        SELECT order_id
+        FROM Order_Items
+        GROUP BY order_id
+        HAVING COUNT(*) > 1
+    );",2643.215,12.192,724.672,852.265,1026.987,27.098,26130,15862,41992
+45,e_commerce,,What are the dates of the earliest order and the dates of all orders with more than 1 item?,,SELECT min(date_order_placed) FROM Orders UNION SELECT T1.date_order_placed FROM Orders AS T1 JOIN Order_items AS T2 ON T1.order_id  =  T2.order_id GROUP BY T1.order_id HAVING count(*)  >  1,"SELECT MIN(date_order_placed) AS date_order_placed FROM Orders
+UNION ALL
+SELECT o.date_order_placed
+FROM Orders o
+JOIN Order_Items oi ON o.order_id = oi.order_id
+GROUP BY o.order_id, o.date_order_placed
+HAVING COUNT(oi.order_item_id) > 1",5875.937,12.889,4425.881,1002.026,435.037,0.104,9918,9109,19027
+46,e_commerce,,"Which customers did not make any orders? List the first name, middle initial and last name.",,"SELECT customer_first_name ,  customer_middle_initial ,  customer_last_name FROM Customers EXCEPT SELECT T1.customer_first_name ,  T1.customer_middle_initial ,  T1.customer_last_name FROM Customers AS T1 JOIN Orders AS T2 ON T1.customer_id  =  T2.customer_id","SELECT c.customer_first_name, c.customer_middle_initial, c.customer_last_name
+FROM Customers AS c
+LEFT JOIN Orders AS o ON c.customer_id = o.customer_id
+WHERE o.customer_id IS NULL;",1540.521,12.61,474.587,618.215,435.037,0.072,9956,5569,15525
+47,e_commerce,,"WHat are the first and last names, and middle initials of all customers who did not make any orders?",,"SELECT customer_first_name ,  customer_middle_initial ,  customer_last_name FROM Customers EXCEPT SELECT T1.customer_first_name ,  T1.customer_middle_initial ,  T1.customer_last_name FROM Customers AS T1 JOIN Orders AS T2 ON T1.customer_id  =  T2.customer_id","SELECT c.customer_first_name, c.customer_last_name, c.customer_middle_initial
+FROM Customers c
+LEFT JOIN Orders o ON c.customer_id = o.customer_id
+WHERE o.customer_id IS NULL",1368.25,11.885,393.563,527.71,435.035,0.057,10008,5732,15740
+48,e_commerce,,"What are the id, name, price and color of the products which have not been ordered for at least twice?",,"SELECT product_id ,  product_name ,  product_price ,  product_color FROM Products EXCEPT SELECT T1.product_id ,  T1.product_name ,  T1.product_price ,  T1.product_color FROM Products AS T1 JOIN Order_items AS T2 ON T1.product_id  =  T2.product_id JOIN Orders AS T3 ON T2.order_id  =  T3.order_id GROUP BY T1.product_id HAVING count(*)  >=  2","SELECT p.""product_id"", p.""product_name"", p.""product_price"", p.""product_color""
+FROM ""Products"" p
+WHERE NOT EXISTS (
+    SELECT 1
+    FROM ""Order_Items"" oi
+    WHERE oi.""product_id"" = p.""product_id""
+    GROUP BY oi.""product_id""
+    HAVING COUNT(*) >= 2
+)",1650.976,12.458,527.339,925.524,185.621,0.034,10181,7523,17704
+49,e_commerce,,"What are the ids , names , prices , and colors of all products that have been listed in less than two orders ?",,"select t1.product_id ,  t1.product_name ,  t1.product_price ,  t1.product_color from products as t1 join order_items as t2 on t1.product_id  =  t2.product_id join orders as t3 on t2.order_id  =  t3.order_id group by t1.product_id having count(*) < 2","SELECT p.product_id, p.product_name, p.product_price, p.product_color
+FROM Products p
+JOIN (
+    SELECT product_id
+    FROM Order_Items
+    GROUP BY product_id
+    HAVING COUNT(*) < 2
+) oi ON p.product_id = oi.product_id;",1306.495,12.456,488.596,619.75,185.616,0.078,10327,6489,16816
+50,e_commerce,,Which orders have at least 2 products on it? List the order id and date.,,"SELECT T1.order_id ,  T1.date_order_placed FROM Orders AS T1 JOIN Order_items AS T2 ON T1.order_id  =  T2.order_id GROUP BY T1.order_id HAVING count(*)  >=  2","SELECT o.order_id, o.date_order_placed
+FROM Orders o
+JOIN (
+    SELECT order_id
+    FROM Order_Items
+    GROUP BY order_id
+    HAVING COUNT(*) >= 2
+) oi ON o.order_id = oi.order_id",1081.836,9.666,384.817,666.375,20.91,0.069,9938,6317,16255
+51,e_commerce,,What are the ids and dates of the orders with at least two products?,,"SELECT T1.order_id ,  T1.date_order_placed FROM Orders AS T1 JOIN Order_items AS T2 ON T1.order_id  =  T2.order_id GROUP BY T1.order_id HAVING count(*)  >=  2","SELECT o.order_id, o.date_order_placed
+FROM Orders o
+JOIN (
+    SELECT order_id
+    FROM Order_Items
+    GROUP BY order_id
+    HAVING COUNT(*) >= 2
+) filtered_orders ON o.order_id = filtered_orders.order_id",960.686,12.552,429.832,518.182,0.032,0.088,10003,5687,15690
+52,e_commerce,,"Which product are listed in orders most frequently? List the id, product name and price.",,"SELECT T1.product_id ,  T1.product_name ,  T1.product_price FROM Products AS T1 JOIN Order_items AS T2 ON T1.product_id  =  T2.product_id GROUP BY T1.product_id ORDER BY count(*) DESC LIMIT 1","SELECT p.product_id, p.product_name, p.product_price
+FROM Order_Items oi
+INNER JOIN Products p ON oi.product_id = p.product_id
+GROUP BY p.product_id, p.product_name, p.product_price
+ORDER BY COUNT(*) DESC
+LIMIT 1",954.211,13.691,433.596,506.821,0.033,0.07,10016,6035,16051
+53,e_commerce,,"What are the ids, names, and prices of all products that are ordered most frequently?",,"SELECT T1.product_id ,  T1.product_name ,  T1.product_price FROM Products AS T1 JOIN Order_items AS T2 ON T1.product_id  =  T2.product_id GROUP BY T1.product_id ORDER BY count(*) DESC LIMIT 1","SELECT p.product_id, p.product_name, p.product_price
+FROM Products p
+INNER JOIN (
+    SELECT product_id, COUNT(*) as order_count
+    FROM Order_Items
+    GROUP BY product_id
+) oi ON p.product_id = oi.product_id
+WHERE oi.order_count = (
+    SELECT MAX(order_count)
+    FROM (
+        SELECT COUNT(*) as order_count
+        FROM Order_Items
+        GROUP BY product_id
+    )
+)",1965.626,12.204,722.389,1230.896,0.036,0.1,9936,7926,17862
+54,e_commerce,,Which order have the least sum of the product prices. List the order id and sum.,,"SELECT T1.order_id ,  sum(T2.product_price) FROM Order_items AS T1 JOIN Products AS T2 ON T1.product_id  =  T2.product_id GROUP BY T1.order_id ORDER BY sum(T2.product_price) ASC LIMIT 1","SELECT o.order_id, SUM(p.product_price) AS total_sum
+FROM Orders o
+JOIN Order_Items oi ON o.order_id = oi.order_id
+JOIN Products p ON oi.product_id = p.product_id
+GROUP BY o.order_id
+ORDER BY total_sum ASC
+LIMIT 1",1163.48,14.733,700.307,448.364,0.036,0.04,10046,6483,16529
+55,e_commerce,,"What is the order that total cost the least , and how much is the total cost ?",,"select t1.order_id ,  sum(t2.product_price) from order_items as t1 join products as t2 on t1.product_id  =  t2.product_id group by t1.order_id order by sum(t2.product_price) asc limit 1","SELECT o.order_id, SUM(p.product_price) AS total_cost
+FROM Orders o
+JOIN Order_Items oi ON o.order_id = oi.order_id
+JOIN Products p ON oi.product_id = p.product_id
+GROUP BY o.order_id
+ORDER BY SUM(p.product_price) ASC
+LIMIT 1",1119.731,7.921,495.869,538.586,77.274,0.082,10996,7524,18520
+56,e_commerce,,What is the most popular payment method?,,SELECT Payment_method_code FROM Customer_Payment_Methods GROUP BY Payment_method_code ORDER BY count(*) DESC LIMIT 1,"SELECT payment_method_code
+FROM Customer_Payment_Methods
+GROUP BY payment_method_code
+ORDER BY COUNT(*) DESC
+LIMIT 1",788.951,8.103,322.89,418.86,39.072,0.027,9151,4903,14054
+57,e_commerce,,What is the payment method that most customers use?,,SELECT Payment_method_code FROM Customer_Payment_Methods GROUP BY Payment_method_code ORDER BY count(*) DESC LIMIT 1,"SELECT payment_method_code
+FROM Customer_Payment_Methods
+GROUP BY payment_method_code
+ORDER BY COUNT(*) DESC
+LIMIT 1",911.474,7.84,401.568,462.976,39.071,0.019,9117,4631,13748
+58,e_commerce,,How many number of products does each gender of customers buy? List the gender and the number,,"SELECT T1.gender_code ,  count(*) FROM Customers AS T1 JOIN Orders AS T2 ON T1.customer_id  =  T2.customer_id JOIN Order_items AS T3 ON T2.order_id  =  T3.order_id GROUP BY T1.gender_code","SELECT c.gender_code, COUNT(oi.order_item_id) AS product_count
+FROM Customers c
+JOIN Orders o ON c.customer_id = o.customer_id
+JOIN Order_Items oi ON o.order_id = oi.order_id
+GROUP BY c.gender_code;",1020.955,11.163,425.985,544.631,39.074,0.103,10355,6810,17165
+59,e_commerce,,How many products does each gender buy?,,"SELECT T1.gender_code ,  count(*) FROM Customers AS T1 JOIN Orders AS T2 ON T1.customer_id  =  T2.customer_id JOIN Order_items AS T3 ON T2.order_id  =  T3.order_id GROUP BY T1.gender_code","SELECT c.gender_code, COUNT(*) AS product_count
+FROM Customers c
+JOIN Orders o ON c.customer_id = o.customer_id
+JOIN Order_Items oi ON o.order_id = oi.order_id
+GROUP BY c.gender_code",1335.458,6.982,713.582,548.888,39.074,26.932,11384,6827,18211
+60,e_commerce,,How many orders has each gender of customers placed?,,"SELECT T1.gender_code ,  count(*) FROM Customers AS T1 JOIN Orders AS T2 ON T1.customer_id  =  T2.customer_id GROUP BY T1.gender_code","SELECT c.gender_code, COUNT(o.order_id) AS order_count
+FROM Customers c
+JOIN Orders o ON c.customer_id = o.customer_id
+GROUP BY c.gender_code;",848.28,9.217,337.473,462.418,39.079,0.094,9702,5167,14869
+61,e_commerce,,How many orders has each gender placed?,,"SELECT T1.gender_code ,  count(*) FROM Customers AS T1 JOIN Orders AS T2 ON T1.customer_id  =  T2.customer_id GROUP BY T1.gender_code","SELECT 
+    c.gender_code,
+    COUNT(o.order_id) AS order_count
+FROM 
+    Orders o
+JOIN 
+    Customers c ON o.customer_id = c.customer_id
+GROUP BY 
+    c.gender_code
+ORDER BY 
+    c.gender_code;",758.731,5.548,292.155,434.055,0.047,26.927,10498,5091,15589
+62,e_commerce,,"List the customers' first name, middle initial, last name and payment methods.",,"SELECT T1.customer_first_name ,  T1.customer_middle_initial ,  T1.customer_last_name ,  T2.Payment_method_code FROM Customers AS T1 JOIN Customer_Payment_Methods AS T2 ON T1.customer_id  =  T2.customer_id","SELECT c.customer_first_name, c.customer_middle_initial, c.customer_last_name, p.payment_method_code 
+FROM Customers c 
+INNER JOIN Customer_Payment_Methods p ON c.customer_id = p.customer_id",853.878,12.902,345.553,495.149,0.051,0.223,10063,5857,15920
+63,e_commerce,,"What are the first names, middle initials, last names, and payment methods of all customers?",,"SELECT T1.customer_first_name ,  T1.customer_middle_initial ,  T1.customer_last_name ,  T2.Payment_method_code FROM Customers AS T1 JOIN Customer_Payment_Methods AS T2 ON T1.customer_id  =  T2.customer_id","SELECT c.customer_first_name, c.customer_middle_initial, c.customer_last_name, p.payment_method_code
+FROM Customers c
+INNER JOIN Customer_Payment_Methods p ON c.customer_id = p.customer_id",947.714,15.06,419.202,513.22,0.053,0.179,10107,5988,16095
+64,e_commerce,,"List the invoices' status, date and the date of shipment.",,"SELECT T1.invoice_status_code ,  T1.invoice_date ,  T2.shipment_date FROM Invoices AS T1 JOIN Shipments AS T2 ON T1.invoice_number  =  T2.invoice_number","SELECT Invoices.invoice_status_code, Invoices.invoice_date, Shipments.shipment_date
+FROM Invoices
+INNER JOIN Shipments ON Invoices.invoice_number = Shipments.invoice_number",922.054,11.412,456.684,453.705,0.049,0.203,10231,5300,15531
+65,e_commerce,,"What are the statuses, dates, and shipment dates for all invoices?",,"SELECT T1.invoice_status_code ,  T1.invoice_date ,  T2.shipment_date FROM Invoices AS T1 JOIN Shipments AS T2 ON T1.invoice_number  =  T2.invoice_number","SELECT Invoices.invoice_status_code, Invoices.invoice_date, Shipments.shipment_date
+FROM Invoices
+INNER JOIN Shipments ON Invoices.invoice_number = Shipments.invoice_number",909.579,11.209,356.867,541.235,0.047,0.221,10281,5968,16249
+66,e_commerce,,List the names of the products being shipped and the corresponding shipment date.,,"SELECT T1.product_name ,  T4.shipment_date FROM Products AS T1 JOIN Order_items AS T2 ON T1.product_id  =  T2.product_id JOIN Shipment_Items AS T3 ON T2.order_item_id  =  T3.order_item_id JOIN Shipments AS T4 ON T3.shipment_id  =  T4.shipment_id","SELECT p.product_name, s.shipment_date
+FROM Products p
+INNER JOIN Order_Items oi ON p.product_id = oi.product_id
+INNER JOIN Shipment_Items si ON oi.order_item_id = si.order_item_id
+INNER JOIN Shipments s ON si.shipment_id = s.shipment_id",912.056,11.016,469.095,431.84,0.042,0.063,10874,6524,17398
+67,e_commerce,,"What are the names of the products tht have been shipped, and on what days were they shipped?",,"SELECT T1.product_name ,  T4.shipment_date FROM Products AS T1 JOIN Order_items AS T2 ON T1.product_id  =  T2.product_id JOIN Shipment_Items AS T3 ON T2.order_item_id  =  T3.order_item_id JOIN Shipments AS T4 ON T3.shipment_id  =  T4.shipment_id","SELECT DISTINCT p.product_name, s.shipment_date
+FROM Products p
+INNER JOIN Order_Items oi ON p.product_id = oi.product_id
+INNER JOIN Shipment_Items si ON oi.order_item_id = si.order_item_id
+INNER JOIN Shipments s ON si.shipment_id = s.shipment_id",882.182,10.813,430.768,440.494,0.04,0.068,10896,6942,17838
+68,e_commerce,,What is the status code of the items being ordered and shipped and its corresponding shipment tracking number?,,"SELECT T1.order_item_status_code ,  T3.shipment_tracking_number FROM Order_items AS T1 JOIN Shipment_Items AS T2 ON T1.order_item_id  =  T2.order_item_id JOIN Shipments AS T3 ON T2.shipment_id  =  T3.shipment_id","SELECT oi.order_item_status_code, s.shipment_tracking_number
+FROM Order_Items oi
+INNER JOIN Shipment_Items si ON oi.order_item_id = si.order_item_id
+INNER JOIN Shipments s ON si.shipment_id = s.shipment_id",911.871,15.534,362.719,533.532,0.038,0.048,10358,6132,16490
+69,e_commerce,,"What is the status code of the items have been ordered and shipped, and also what are their shipment tracking numbers?",,"SELECT T1.order_item_status_code ,  T3.shipment_tracking_number FROM Order_items AS T1 JOIN Shipment_Items AS T2 ON T1.order_item_id  =  T2.order_item_id JOIN Shipments AS T3 ON T2.shipment_id  =  T3.shipment_id","SELECT 
+    oi.""order_item_status_code"",
+    s.""shipment_tracking_number""
+FROM 
+    ""Order_Items"" AS oi
+INNER JOIN 
+    ""Shipment_Items"" AS si ON oi.""order_item_id"" = si.""order_item_id""
+INNER JOIN 
+    ""Shipments"" AS s ON si.""shipment_id"" = s.""shipment_id""",1017.776,13.058,405.888,598.733,0.038,0.059,10372,6252,16624
+70,e_commerce,,What is the product name and the color of the ordered items which have been shipped?,,"SELECT T1.product_name ,  T1.product_color FROM Products AS T1 JOIN Order_items AS T2 ON T1.product_id  =  T2.product_id JOIN Shipment_Items AS T3 ON T2.order_item_id  =  T3.order_item_id JOIN Shipments AS T4 ON T3.shipment_id  =  T4.shipment_id","SELECT p.product_name, p.product_color
+FROM Shipments s
+INNER JOIN Shipment_Items si ON s.shipment_id = si.shipment_id
+INNER JOIN Order_Items oi ON si.order_item_id = oi.order_item_id
+INNER JOIN Products p ON oi.product_id = p.product_id",1310.863,9.604,701.203,599.91,0.04,0.106,10660,6884,17544
+71,e_commerce,,What are the names and colors of all products that have been shipped?,,"SELECT T1.product_name ,  T1.product_color FROM Products AS T1 JOIN Order_items AS T2 ON T1.product_id  =  T2.product_id JOIN Shipment_Items AS T3 ON T2.order_item_id  =  T3.order_item_id JOIN Shipments AS T4 ON T3.shipment_id  =  T4.shipment_id","SELECT DISTINCT p.product_name, p.product_color
+FROM Shipments s
+JOIN Shipment_Items si ON s.shipment_id = si.shipment_id
+JOIN Order_Items oi ON si.order_item_id = oi.order_item_id
+JOIN Products p ON oi.product_id = p.product_id",1086.817,7.553,460.37,618.734,0.041,0.119,10847,7002,17849
+72,e_commerce,,"List all the distinct product names, price and descriptions which are bought by female customers.",,"SELECT DISTINCT T1.product_name ,  T1.product_price ,  T1.product_description FROM Products AS T1 JOIN Order_items AS T2 ON T1.product_id  =  T2.product_id JOIN Orders AS T3 ON T2.order_id  =  T3.order_id JOIN Customers AS T4 ON T3.customer_id  =  T4.customer_id WHERE T4.gender_code  =  'Female'","SELECT DISTINCT p.product_name, p.product_price, p.product_description
+FROM Customers c
+INNER JOIN Orders o ON c.customer_id = o.customer_id
+INNER JOIN Order_Items oi ON o.order_id = oi.order_id
+INNER JOIN Products p ON oi.product_id = p.product_id
+WHERE c.gender_code = 'Female'",1058.35,12.788,440.1,605.403,0.041,0.018,10845,6695,17540
+73,e_commerce,,"What are the different names, prices, and descriptions for all products bought by female customers?",,"SELECT DISTINCT T1.product_name ,  T1.product_price ,  T1.product_description FROM Products AS T1 JOIN Order_items AS T2 ON T1.product_id  =  T2.product_id JOIN Orders AS T3 ON T2.order_id  =  T3.order_id JOIN Customers AS T4 ON T3.customer_id  =  T4.customer_id WHERE T4.gender_code  =  'Female'","SELECT DISTINCT p.product_name, p.product_price, p.product_description
+FROM Customers c
+INNER JOIN Orders o ON c.customer_id = o.customer_id
+INNER JOIN Order_Items oi ON o.order_id = oi.order_id
+INNER JOIN Products p ON oi.product_id = p.product_id
+WHERE c.gender_code = 'Female'",1038.282,12.881,483.186,542.086,0.039,0.09,10891,7105,17996
+74,e_commerce,,What are invoices status of all the orders which have not been shipped?,,SELECT invoice_status_code FROM Invoices WHERE invoice_number NOT IN ( SELECT invoice_number FROM Shipments ),"SELECT i.invoice_status_code
+FROM Orders o
+INNER JOIN Shipments s ON o.order_id = s.order_id
+INNER JOIN Invoices i ON s.invoice_number = i.invoice_number",5952.661,12.12,553.065,4206.704,1180.673,0.099,14656,16018,30674
+75,e_commerce,,What are the invoice statuses for all orderes that have not been shipped out yet?,,SELECT invoice_status_code FROM Invoices WHERE invoice_number NOT IN ( SELECT invoice_number FROM Shipments ),"SELECT DISTINCT I.invoice_status_code
+FROM Orders O
+INNER JOIN Shipments S ON O.order_id = S.order_id
+INNER JOIN Invoices I ON S.invoice_number = I.invoice_number",7663.18,12.299,2236.512,2590.235,2824.082,0.052,15461,18258,33719
+76,e_commerce,,"What are the total cost of all the orders ? List the order id , date , and total cost .",,"select t1.order_id ,  t1.date_order_placed ,  sum(t3.product_price) from orders as t1 join order_items as t2 on t1.order_id  =  t2.order_id join products as t3 on t2.product_id  =  t3.product_id group by t1.order_id","SELECT o.order_id, o.date_order_placed, SUM(p.product_price) AS total_cost
+FROM Orders o
+INNER JOIN Order_Items oi ON o.order_id = oi.order_id
+INNER JOIN Products p ON oi.product_id = p.product_id
+GROUP BY o.order_id, o.date_order_placed
+ORDER BY o.order_id",1855.468,14.996,509.492,577.146,753.742,0.092,11425,7634,19059
+77,e_commerce,,"For each order, what is its id, date, and total amount paid?",,"SELECT T1.order_id ,  T1.date_order_placed ,  sum(T3.product_price) FROM Orders AS T1 JOIN Order_items AS T2 ON T1.order_id  =  T2.order_id JOIN Products AS T3 ON T2.product_id  =  T3.product_id GROUP BY T1.order_id","SELECT o.order_id, o.date_order_placed, SUM(p.product_price) AS total_amount_paid
+FROM Orders o
+INNER JOIN Order_Items oi ON o.order_id = oi.order_id
+INNER JOIN Products p ON oi.product_id = p.product_id
+GROUP BY o.order_id, o.date_order_placed",1862.148,14.89,460.558,632.895,753.742,0.063,10662,6916,17578
+78,e_commerce,,How many customers have placed any order?,,SELECT count(DISTINCT customer_id) FROM Orders,SELECT COUNT(DISTINCT customer_id) FROM Orders;,1904.606,8.74,520.255,621.837,753.743,0.031,9306,4903,14209
+79,e_commerce,,How many different customers have ordered things?,,SELECT count(DISTINCT customer_id) FROM Orders,SELECT COUNT(DISTINCT customer_id) FROM Orders;,1770.077,10.651,404.608,601.064,753.741,0.014,9261,4089,13350
+80,e_commerce,,How many item states are there in the orders?,,SELECT count(DISTINCT order_item_status_code) FROM Order_items,SELECT COUNT(DISTINCT `order_item_status_code`) FROM `Order_Items`;,1782.119,10.872,430.331,625.215,715.67,0.031,9323,4171,13494
+81,e_commerce,,How many different item status codes are there listed in ordered items?,,SELECT count(DISTINCT order_item_status_code) FROM Order_items,SELECT COUNT(DISTINCT order_item_status_code) FROM Order_Items,1115.294,13.089,310.446,590.702,201.022,0.035,9233,3992,13225
+82,e_commerce,,How many different payment methods are there?,,SELECT count(DISTINCT Payment_method_code) FROM Customer_Payment_Methods,"SELECT COUNT(DISTINCT payment_method_code) AS different_payment_methods_count
+FROM Customer_Payment_Methods",763.799,8.061,314.676,440.995,0.031,0.037,9093,3784,12877
+83,e_commerce,,How many different payment methods can customers choose from?,,SELECT count(DISTINCT Payment_method_code) FROM Customer_Payment_Methods,SELECT COUNT(DISTINCT payment_method_code) FROM Customer_Payment_Methods,663.659,11.422,298.208,353.973,0.025,0.03,9107,3999,13106
+84,e_commerce,,What are the login names and passwords of the customers whose phone number have the prefix '+12'?,,"SELECT login_name ,  login_password FROM Customers WHERE phone_number LIKE '+12%'","SELECT login_name, login_password FROM Customers WHERE phone_number LIKE '+12%'",667.804,15.273,281.978,370.514,0.022,0.018,10119,4405,14524
+85,e_commerce,,What are the usernames and passwords of all customers whose phone number starts with '+12'?,,"SELECT login_name ,  login_password FROM Customers WHERE phone_number LIKE '+12%'","SELECT login_name, login_password FROM Customers WHERE phone_number LIKE '+12%'",650.955,11.026,297.609,342.279,0.021,0.021,10153,4360,14513
+86,e_commerce,,What are the product sizes of the products whose name has the substring 'Dell'?,,SELECT product_size FROM Products WHERE product_name LIKE '%Dell%',SELECT product_size FROM Products WHERE product_name LIKE '%Dell%',607.692,10.166,289.603,307.886,0.017,0.02,9547,3939,13486
+87,e_commerce,,What are the sizes of all products whose name includes the word 'Dell'?,,SELECT product_size FROM Products WHERE product_name LIKE '%Dell%',SELECT product_size FROM Products WHERE product_name LIKE '%Dell%',638.801,7.792,284.509,346.47,0.014,0.016,9537,4141,13678
+88,e_commerce,,What are the product price and the product size of the products whose price is above average?,,"SELECT product_price ,  product_size FROM Products WHERE product_price  >  ( SELECT avg(product_price) FROM Products )","SELECT product_price, product_size 
+FROM Products 
+WHERE product_price > (SELECT AVG(product_price) FROM Products)",746.288,13.312,351.903,381.02,0.012,0.041,9613,5249,14862
+89,e_commerce,,What are the prices and sizes of all products whose price is above the mean?,,"SELECT product_price ,  product_size FROM Products WHERE product_price  >  ( SELECT avg(product_price) FROM Products )","SELECT product_price, product_size
+FROM Products
+WHERE product_price > (SELECT AVG(product_price) FROM Products)",718.363,12.64,346.401,359.294,0.011,0.018,9599,5396,14995
+90,e_commerce,,How many kinds of products have not been sold?,,SELECT count(*) FROM Products WHERE product_id NOT IN ( SELECT product_id FROM Order_items ),"SELECT COUNT(*) AS unsold_count
+FROM (
+    SELECT p.product_id
+    FROM Products p
+    LEFT JOIN Order_Items oi ON p.product_id = oi.product_id
+    WHERE oi.product_id IS NULL
+) AS unsold_products",725.709,8.145,345.578,371.938,0.013,0.034,9530,5713,15243
+91,e_commerce,,What is the number of products that have not been ordered yet?,,SELECT count(*) FROM Products WHERE product_id NOT IN ( SELECT product_id FROM Order_items ),"SELECT COUNT(*) 
+FROM Products 
+LEFT JOIN Order_Items ON Products.product_id = Order_Items.product_id 
+WHERE Order_Items.product_id IS NULL",730.699,7.612,353.581,369.438,0.015,0.053,9518,5233,14751
+92,e_commerce,,How many customers do not have any payment method?,,SELECT count(*) FROM Customers WHERE customer_id NOT IN ( SELECT customer_id FROM Customer_Payment_Methods ),SELECT COUNT(*) FROM Customers c LEFT JOIN Customer_Payment_Methods cp ON c.customer_id = cp.customer_id WHERE cp.customer_id IS NULL;,904.108,11.464,450.038,442.529,0.02,0.057,9349,5148,14497
+93,e_commerce,,How many customers do not have a listed payment method?,,SELECT count(*) FROM Customers WHERE customer_id NOT IN ( SELECT customer_id FROM Customer_Payment_Methods ),"SELECT COUNT(*) 
+FROM Customers 
+WHERE NOT EXISTS (
+    SELECT 1 
+    FROM Customer_Payment_Methods 
+    WHERE Customer_Payment_Methods.customer_id = Customers.customer_id
+)",765.333,11.406,344.328,409.54,0.024,0.036,9363,5746,15109
+94,e_commerce,,What are all the order status and all the dates of orders?,,"SELECT order_status_code ,  date_order_placed FROM Orders","SELECT order_status_code, date_order_placed FROM Orders",724.776,9.747,338.388,376.558,0.024,0.059,9613,4006,13619
+95,e_commerce,,What are the status codes and dates placed for all of the orders?,,"SELECT order_status_code ,  date_order_placed FROM Orders","SELECT order_status_code, date_order_placed FROM Orders",759.571,9.452,353.4,396.67,0.023,0.026,9643,3988,13631
+96,e_commerce,,"List the address, town and county information of the customers who live in the USA.",,"SELECT address_line_1 ,  town_city ,  county FROM Customers WHERE Country  =  'USA'","SELECT address_line_1, town_city, county FROM Customers WHERE country = 'USA'",725.571,8.085,331.044,386.408,0.021,0.013,10016,4119,14135
+97,e_commerce,,"What are the addresses, towns, and county information for all customers who live in the United States?",,"SELECT address_line_1 ,  town_city ,  county FROM Customers WHERE Country  =  'USA'","SELECT address_line_1, town_city, county
+FROM Customers
+WHERE country = 'USA'",662.347,8.016,242.55,411.736,0.02,0.025,10006,4430,14436
+98,e_commerce,,List all the pairs of buyer first names and product names.,,"SELECT T1.customer_first_name ,  T4.product_name FROM Customers AS T1 JOIN Orders AS T2 ON T1.customer_id  =  T2.customer_id JOIN Order_items AS T3 ON T2.order_id  =  T3.order_id JOIN Products AS T4 ON T3.product_id  =  T4.product_id","SELECT c.customer_first_name, p.product_name
+FROM Customers c
+INNER JOIN Orders o ON c.customer_id = o.customer_id
+INNER JOIN Order_Items oi ON o.order_id = oi.order_id
+INNER JOIN Products p ON oi.product_id = p.product_id",723.927,6.358,308.212,409.32,0.017,0.02,10549,6685,17234
+99,e_commerce,,What are the first names of all buyers and what products did they buy? List them in pairs.,,"SELECT T1.customer_first_name ,  T4.product_name FROM Customers AS T1 JOIN Orders AS T2 ON T1.customer_id  =  T2.customer_id JOIN Order_items AS T3 ON T2.order_id  =  T3.order_id JOIN Products AS T4 ON T3.product_id  =  T4.product_id","SELECT c.customer_first_name, p.product_name
+FROM Customers c
+INNER JOIN Orders o ON c.customer_id = o.customer_id
+INNER JOIN Order_Items oi ON o.order_id = oi.order_id
+INNER JOIN Products p ON oi.product_id = p.product_id",730.366,5.346,289.294,435.69,0.016,0.019,10491,6719,17210

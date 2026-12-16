@@ -1,0 +1,104 @@
+########## Logger configuration ##########
+[logger]
+print_level = "INFO"
+
+########## Run output configuration ##########
+[run]
+save_root = "workspace/"
+parallelism = 8
+embedding_batch_size = 256
+llm_timeout = 100
+progress_log_interval = 50
+checkpoint_interval = 10
+resource_profile_sample_interval_secs = 0.1
+default_llm_profile = "qwen3_coder_instruct"
+
+########## LLM profiles ##########
+[llm_profiles.qwen3_coder_instruct]
+model = "Qwen/Qwen3-Coder-30B-A3B-Instruct"
+base_url = "http://127.0.0.1:8000/v1"
+api_key = "EMPTY"
+max_tokens = 4096
+temperature = 0.7
+n_call_strategy = "single"
+api_type = "openai"
+max_model_len = 12288
+extra_body = { top_p = 0.8, top_k = 20, repetition_penalty = 1.05 }
+# extra_body = { chat_template_kwargs = { enable_thinking = false } }
+# extra_body = { top_p = 0.95, top_k = 20, min_p = 0.0, presence_penalty = 0.0, repetition_penalty = 1.0, chat_template_kwargs = { enable_thinking = true } }
+
+########## Default embedding configuration ##########
+[embedding]
+api_type = "local"
+embedding_model_name_or_path = "/mnt/nobackup/svashi/text-to-sql/models/Qwen3-Embedding-0.6B"
+use_qwen3_embedding = true
+local_files_only = false
+normalize_embeddings = false
+embedding_device = "cuda"
+
+########## Dataset configuration ##########
+[dataset]
+type = "bird"
+split = "dev"
+root_path = "/mnt/nobackup/svashi/text-to-sql/data/bird"
+max_samples = 250
+sql_execution_timeout = 100
+
+########## Vector database configuration ##########
+[vector_database]
+max_value_length = 100
+lower_meta_data = true
+build_backend = "local_index"
+embedding_device = "cuda"
+
+########## Few-shot index configuration ##########
+[few_shot_index]
+num_examples = 3
+question_weight = 0.6
+sql_weight = 0.4
+similarity_device = "cpu"
+force_rebuild = false
+llm_profile = "qwen3_coder_instruct"
+
+[few_shot_index.preliminary_sql]
+enabled = true
+dc_sampling_budget = 3
+skeleton_sampling_budget = 3
+llm_profile = "qwen3_coder_instruct"
+
+########## Value retrieval configuration ##########
+[value_retrieval]
+max_values_per_column = 5
+backend = "local_index"
+local_index_device = "cuda"
+llm_profile = "qwen3_coder_instruct"
+
+########## Schema linking configuration ##########
+[schema_linking]
+direct_linking_sampling_budget = 3
+reversed_linking_sampling_budget = 3
+value_distance_threshold = 0.05
+llm_profile = "qwen3_coder_instruct"
+
+########## SQL generation configuration ##########
+[sql_generation]
+dc_sampling_budget = 3
+skeleton_sampling_budget = 3
+icl_sampling_budget = 3
+llm_profile = "qwen3_coder_instruct"
+
+########## SQL revision configuration ##########
+[sql_revision]
+checker_sampling_budget = 1
+llm_profile = "qwen3_coder_instruct"
+
+########## SQL selection configuration ##########
+[sql_selection]
+filter_top_k_sql = 2
+evaluator_sampling_budget = 5
+shortcut_consistency_score_threshold = 0.6
+llm_profile = "qwen3_coder_instruct"
+
+########## LLM extractor configuration ##########
+[llm_extractor]
+max_retry = 1
