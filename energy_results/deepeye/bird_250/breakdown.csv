@@ -1,0 +1,12 @@
+phase,time_seconds,energy_kwh
+Dataset preprocessing,3.571844,0.000068004
+Vector database construction (offline value indexing),4202.979153,0.760308401
+Semantic value retrieval,569.241338,0.159666161
+Few-shot index construction (offline),3.195753,0.000009605
+Dynamic few-shot preparation,66093.518846,18.565382364
+Robust schema linking,30331.029680,8.811483292
+N-version SQL generation (3 generators),50322.265528,14.359324424
+SQL unit testing and revision (tool-chain),4565.954278,1.244265705
+Confidence-aware SQL selection,317.805364,0.094099355
+Evaluation,5.526427,0.000373523
+TOTAL PIPELINE,156415.088212,43.994980834

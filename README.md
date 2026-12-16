@@ -1,3 +1,63 @@
+# DeepEye-SQL, instrumented for energy measurement
+
+This fork of [DeepEye-SQL](https://arxiv.org/abs/2510.17586) adds energy, time and resource measurement to every phase of its pipeline. It was built for **"Paying Once or Paying per Query: The Energy Cost of Text-to-SQL"**, Ece Goksu's COMP 400 Honours project at McGill University's DISCS Lab, supervised by Dr. Oana Balmau and Shubham Vashisth (December 2026).
+
+The project compares DeepEye-SQL, an agentic pipeline that pays for its accuracy on every query, with [OmniSQL](https://github.com/RUCKBReasoning/OmniSQL), a fine-tuned model that pays once up front. The OmniSQL side lives in a separate repository.
+
+The original DeepEye-SQL README follows unchanged below the line.
+
+## What this fork adds
+
+| File | Purpose |
+| --- | --- |
+| `run_ece.sh` | Runs the full pipeline for any config: `bash run_ece.sh <config.toml>`. Reads the dataset type and split from the config, labels each phase, and runs the resource monitor alongside. |
+| `run.sh` | The upstream script, with the same phase labels and resource monitor added. |
+| `app/services/resource_profile.py` | Samples all 8 GPUs by default (was 4). Override with `RESOURCE_PROFILE_GPU_INDICES`. |
+| `script/monitor_resource_profile.py` | Background sampler for the whole pipeline, every 5 s, tagged with the current phase. |
+| `script/plot_resource_profile.py`, `script/plot_resource_profile_end_to_end.py` | Per-phase and end-to-end resource timelines. |
+| `script/rebuild_end_to_end.py` | Rebuilds `end_to_end_samples.csv` from the per-phase samples. |
+| `script/report_carbon_emissions.py` | Summarises CodeCarbon output per phase. |
+| `script/make_breakdown.py` | Writes `breakdown.csv`: time and energy per phase. |
+| `script/export_predictions.py` | Writes `predictions.csv`: question, gold SQL, predicted SQL, time per phase and tokens. |
+
+Energy is measured with [CodeCarbon](https://github.com/mlco2/codecarbon): CPU through RAPL, GPU through NVML, memory estimated. CodeCarbon reads the whole node, so every run ran alone.
+
+## Results
+
+All runs used Qwen3-Coder-30B-A3B-Instruct served by vLLM with tensor parallelism 8, on one node of 8× NVIDIA V100-SXM2 32 GB.
+
+| Run | Questions | Execution accuracy | Energy (kWh) | Wall time |
+| --- | --- | --- | --- | --- |
+| `spider_100` | 100 | 93.0% | 7.23 | 7.4 h |
+| `bird_100` | 100 | 68.0% | 20.44 | 20.4 h |
+| `spider_500` | 500 | 92.0% | 26.334 | 25.8 h |
+| `bird_250` | 250 | 67.6% | 43.995 | 43.5 h |
+
+Each run's folder in `energy_results/deepeye/<run>/` holds:
+
+- `config.toml`: the exact config used
+- `logs/run.log`: the full log; the accuracy line is near the end
+- `codecarbon/<phase>/emissions.csv`: energy per phase
+- `breakdown.csv`: time and energy per phase
+- `resource_profile/`: per-phase summaries, `end_to_end_samples.csv` and the timeline plots
+- `predictions.csv`: one row per question
+
+## Reproducing a run
+
+1. Set up DeepEye-SQL and serve the model with vLLM as described in the original README below.
+2. Copy a config from `config/template/` into `config/local/` and set your paths. For a local vLLM server, `api_key = "EMPTY"`.
+3. Run and export:
+
+```bash
+bash run_ece.sh config/local/<model>/<config>.toml
+python script/make_breakdown.py workspace/<run>
+python script/export_predictions.py workspace/<run> energy_results/deepeye/<run>
+```
+
+Run outputs go to `workspace/<run>/`, which is gitignored because its vector indexes are hundreds of MB.
+
+---
+
 <div align="center">
 
 <h1>DeepEye-SQL</h1>
